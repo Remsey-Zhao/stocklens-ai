@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="StockLens AI：本地优先的股票趋势、技术指标、AI 涨跌概率与样本外回测工具。支持 CSV 上传、粘贴数据与每日追加。">
+<meta name="theme-color" content="#0b1f3a">
+<meta property="og:title" content="StockLens AI · 股票趋势与风险分析">
+<meta property="og:description" content="把 CSV 喂进来，自动计算趋势、指标、AI 涨跌概率与样本外回测。">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1f3a'/%3E%3Cpath d='M18 40l10-12 8 8 12-16' stroke='%2314b8a6' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>StockLens AI · 股票趋势与风险分析</title>
+<style>:root{
+  --navy:#0b1f3a;
+  --navy2:#122b4a;
+  --ink:#101828;
+  --muted:#667085;
+  --muted2:#98a2b3;
+  --line:#e4e9f1;
+  --line2:#eef1f5;
+  --bg:#f4f7fb;
+  --card:#ffffff;
+  --teal:#0e7490;
+  --teal2:#0f9f8f;
+  --teal-l:#e6f4f1;
+  --amber:#b45309;
+  --amber-l:#fff6e5;
+  --red:#d92d20;
+  --red-l:#fef3f2;
+  --green:#067647;
+  --green-l:#ecfdf3;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 12px 30px rgba(16,24,40,.06);
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+html,body{max-width:100%;overflow-x:hidden}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+a{color:var(--teal);text-decoration:none}
+.hidden{display:none!important}
+
+/* hero */
+.hero{
+  position:relative;overflow:hidden;color:#fff;
+  background:
+    radial-gradient(900px 320px at 12% -10%,rgba(20,184,166,.28),transparent 60%),
+    radial-gradient(700px 260px at 88% 0%,rgba(14,116,144,.35),transparent 62%),
+    linear-gradient(135deg,#08182e 0%,#0b1f3a 45%,#0c3547 100%);
+  padding:34px 0 30px;
+}
+.hero:before{
+  content:"";position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:44px 44px;
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,.8),transparent 92%);
+}
+.hero-inner{position:relative;z-index:1;max-width:1560px;margin:0 auto;padding:0 24px}
+.brand{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#9fd8e6;font-weight:800}
+.brand i{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#14b8a6,#0e7490);display:inline-block;position:relative}
+.brand i:after{content:"";position:absolute;left:6px;top:6px;width:9px;height:9px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg)}
+.hero h1{margin:12px 0 8px;font-size:clamp(28px,3.7vw,44px);line-height:1.12;letter-spacing:-.03em;font-weight:800}
+.hero p{margin:0;max-width:900px;color:#c8d6e6;font-size:14px}
+.hero-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hero-chip{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);border-radius:999px;padding:5px 11px;font-size:11.5px;color:#dbe7f5}
+.hero-chip b{color:#fff}
+
+/* layout */
+.shell{max-width:1560px;margin:0 auto;padding:18px 24px 46px}
+.layout{display:grid;grid-template-columns:318px minmax(0,1fr);gap:18px;align-items:start}
+.sidebar{display:grid;gap:14px;position:sticky;top:16px}
+.main{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0;max-width:100%}
+.card.pad{padding:16px}
+.card h3{margin:0 0 10px;font-size:13px;letter-spacing:.01em}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.card-head h3{margin:0}
+.sub{font-size:11px;color:var(--muted)}
+.side-card{padding:15px}
+.side-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;color:var(--navy);margin-bottom:10px}
+.step{width:20px;height:20px;border-radius:50%;background:var(--navy);color:#fff;font-size:10px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.segmented{display:grid;grid-template-columns:1fr 1fr 1fr;background:#f1f4f8;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;margin-bottom:10px}
+.segmented button{border:0;background:transparent;border-radius:7px;padding:7px 4px;font-size:10.5px;color:var(--muted);font-weight:700}
+.segmented button.active{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.dropzone{border:1.5px dashed #cbd5e1;border-radius:12px;padding:18px 12px;text-align:center;background:#fbfcfe;transition:.15s}
+.dropzone.drag{border-color:var(--teal);background:var(--teal-l)}
+.dropzone b{display:block;font-size:12px;color:var(--navy)}
+.dropzone span{display:block;font-size:10.5px;color:var(--muted);margin-top:3px}
+.file-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:9px;height:32px;padding:0 12px;border-radius:8px;background:var(--navy);color:#fff;font-size:11px;font-weight:700;border:0}
+textarea{width:100%;min-height:104px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:11px;color:var(--ink);background:#fff;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,116,144,.1)}
+input[type=text],input[type=number],select{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 9px;background:#fff;color:var(--ink);font-size:11.5px;outline:none}
+label.field{display:block;margin-top:9px}
+label.field span{display:block;font-size:10px;color:var(--muted);margin-bottom:4px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.range-row{display:flex;align-items:center;gap:8px}
+input[type=range]{flex:1;accent-color:var(--teal)}
+.range-val{font-size:11px;font-weight:800;color:var(--navy);min-width:36px;text-align:right}
+.check{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);margin-top:9px}
+.check input{accent-color:var(--teal)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:36px;padding:0 13px;border-radius:9px;border:1px solid var(--line);background:#fff;color:#344054;font-size:11.5px;font-weight:700}
+.btn:hover{border-color:#cbd5e1;background:#fbfcfe}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.primary:hover{background:#122b4a}
+.btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.wide{width:100%;margin-top:11px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.hint{font-size:10.5px;color:var(--muted);margin-top:8px;line-height:1.55}
+.status{font-size:10.5px;color:var(--muted)}
+.status b{color:var(--navy)}
+.status .ok{color:var(--green)}
+.status .warn{color:var(--amber)}
+.disclaimer{font-size:10px;color:var(--muted2);padding:2px 4px;line-height:1.55}
+
+/* empty */
+.empty{min-height:620px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px dashed #cbd5e1;border-radius:18px;background:linear-gradient(180deg,#fff,#f8fafc)}
+.empty-inner{max-width:460px;padding:30px}
+.empty-icon{width:58px;height:58px;border-radius:16px;background:var(--teal-l);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;color:var(--teal);font-size:26px;font-weight:800}
+.empty h2{margin:0 0 6px;font-size:20px;letter-spacing:-.02em}
+.empty p{margin:0;color:var(--muted);font-size:12px}
+
+/* ticker */
+.tickerbar{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:12px}
+.ticker-name{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ticker-name h2{margin:0;font-size:22px;letter-spacing:-.02em}
+.ticker-meta{font-size:10.5px;color:var(--muted);margin-top:2px}
+.price-box{display:flex;align-items:baseline;gap:9px}
+.price-box b{font-size:30px;letter-spacing:-.03em}
+.price-box .chg{font-size:13px;font-weight:800}
+.up{color:var(--red)}
+.down{color:var(--green)}
+.neutral{color:var(--amber)}
+.signal{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:800;border:1px solid}
+.signal.bull{background:var(--red-l);color:var(--red);border-color:#fecdca}
+.signal.bear{background:var(--green-l);color:var(--green);border-color:#abefc6}
+.signal.flat{background:var(--amber-l);color:var(--amber);border-color:#fedf89}
+.signal .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 1px 2px rgba(16,24,40,.03)}
+.kpi span{display:block;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.kpi b{display:block;font-size:19px;letter-spacing:-.02em;margin-top:2px}
+.kpi small{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+
+/* tabs */
+.tabs{display:flex;gap:4px;flex-wrap:wrap;background:#eef2f7;border:1px solid var(--line);padding:4px;border-radius:12px;margin:12px 0}
+.tabs button{border:0;background:transparent;border-radius:8px;padding:8px 13px;font-size:11.5px;color:#475467;font-weight:700}
+.tabs button.active{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(16,24,40,.1)}
+.tab-body{display:grid;gap:12px}
+.grid2{display:grid;grid-template-columns:1.25fr .75fr;gap:12px}
+.grid2.equal{grid-template-columns:1fr 1fr}
+.chart-card{padding:14px 16px 10px}
+.chart-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px}
+.chart-head h3{margin:0;font-size:12.5px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:2px;border-radius:2px;display:inline-block}
+.mini-select{height:28px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#475467;font-size:10px;padding:0 7px;width:auto;outline:none}
+#globalAlert:empty{display:none}
+#globalAlert{margin-bottom:10px}
+canvas{display:block;width:100%}
+.chart-wrap{position:relative}
+.tooltip{position:absolute;pointer-events:none;background:rgba(11,31,58,.96);color:#fff;border-radius:8px;padding:7px 9px;font-size:10px;line-height:1.55;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.18);opacity:0;transform:translateY(4px);transition:opacity .1s;z-index:5}
+.tooltip.on{opacity:1;transform:translateY(0)}
+.tooltip b{color:#9fd8e6}
+.tooltip .up{color:#fda29b}.tooltip .down{color:#75e0a7}
+
+/* trend / risk */
+.trend-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;margin-bottom:10px}
+.trend-badge.up{background:var(--red-l);color:var(--red)}
+.trend-badge.down{background:var(--green-l);color:var(--green)}
+.trend-badge.flat{background:var(--amber-l);color:var(--amber)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:11px;padding:3px 0;border-bottom:1px dashed var(--line2)}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--muted)}
+.kv b{color:var(--navy);font-variant-numeric:tabular-nums;text-align:right;word-break:break-word}
+.mini-note{font-size:10px;color:var(--muted2);margin-top:8px;line-height:1.5}
+
+/* gauge */
+.gauge-card{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.gauge-label{font-size:11px;color:var(--muted);margin-top:-8px}
+.gauge-value{font-size:34px;font-weight:800;letter-spacing:-.03em;margin-top:-2px}
+.gauge-sub{font-size:10.5px;color:var(--muted);margin-top:2px}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.metric{background:#f8fafc;border:1px solid var(--line2);border-radius:10px;padding:8px 10px}
+.metric span{display:block;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.metric b{display:block;font-size:15px;margin-top:1px}
+.metric small{display:block;font-size:9.5px;color:var(--muted);margin-top:1px}
+.quality{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 9px;font-size:10px;font-weight:800;margin-top:8px}
+.quality.good{background:var(--teal-l);color:var(--teal)}
+.quality.mid{background:var(--amber-l);color:var(--amber)}
+.quality.weak{background:var(--red-l);color:var(--red)}
+
+/* features */
+.feature-row{display:grid;grid-template-columns:132px 1fr 58px;gap:9px;align-items:center;padding:5px 0;font-size:10.5px}
+.feature-name{color:#475467;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feature-track{height:9px;background:#f1f4f8;border-radius:99px;position:relative;overflow:hidden}
+.feature-track:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:#d0d5dd;z-index:2}
+.feature-fill{position:absolute;top:0;bottom:0;border-radius:99px}
+.feature-val{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.feature-row.pos .feature-fill{left:50%;background:linear-gradient(90deg,#5eb7c9,#0e7490)}
+.feature-row.neg .feature-fill{right:50%;background:linear-gradient(90deg,#b45309,#f0b46a)}
+.feature-row.pos .feature-val{color:var(--teal)}
+.feature-row.neg .feature-val{color:var(--amber)}
+
+/* table */
+.table-wrap{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:10px;width:100%;max-width:100%;min-width:0}
+table{width:100%;border-collapse:collapse;font-size:10.5px}
+th{position:sticky;top:0;background:#f8fafc;color:var(--muted);text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.05em;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+td{padding:7px 9px;border-bottom:1px solid var(--line2);color:#475467;white-space:nowrap}
+tr:hover td{background:#fbfcfe}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:280px;margin-top:8px}
+.matrix div{background:#f8fafc;border:1px solid var(--line2);border-radius:7px;padding:7px;text-align:center;font-size:9px;color:var(--muted)}
+.matrix b{display:block;font-size:15px;color:var(--navy)}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:2px 7px;font-size:9px;font-weight:800;border:1px solid var(--line);background:#f8fafc;color:#475467}
+.badge.ok{background:var(--teal-l);color:var(--teal);border-color:#b7e4dc}
+.badge.warn{background:var(--amber-l);color:var(--amber);border-color:#fedf89}
+.badge.bad{background:var(--red-l);color:var(--red);border-color:#fecdca}
+
+/* alerts */
+.alert{border-radius:10px;padding:10px 12px;font-size:11px;line-height:1.6;border:1px solid}
+.alert.info{background:#eff8ff;border-color:#b9e6fe;color:#175cd3}
+.alert.warn{background:var(--amber-l);border-color:#fedf89;color:#93370d}
+.alert.bad{background:var(--red-l);border-color:#fecdca;color:#b42318}
+.alert b{font-weight:800}
+
+/* footer */
+.footer{max-width:1560px;margin:0 auto;padding:0 24px 34px;color:var(--muted2);font-size:10px;line-height:1.6}
+.footer b{color:var(--muted)}
+
+@media(max-width:1180px){
+  .layout{grid-template-columns:280px minmax(0,1fr)}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:static;order:2}
+  .main{order:1}
+  .grid2,.grid2.equal{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .hero{padding:26px 0 24px}
+  .shell{padding:14px 14px 34px}
+  .hero-inner,.footer{padding-left:14px;padding-right:14px}
+  .tickerbar{align-items:flex-start}
+}
+@media(max-width:560px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .kv{grid-template-columns:1fr;gap:0}
+  .kv b{text-align:left}
+  .ticker-meta{word-break:break-word}
+  .table-wrap{max-height:340px}
+  .price-box b{font-size:25px}
+  .segmented{grid-template-columns:1fr 1fr}
+  .tabs button{padding:7px 9px;font-size:10.5px}
+}
+@media print{
+  .hero,.sidebar,.tabs,.footer{display:none!important}
+  .shell{padding:0;max-width:none}
+  .layout{display:block}
+  .card{box-shadow:none;break-inside:avoid}
+  .tab-body{display:block!important}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand"><i></i> STOCKLENS AI · LOCAL ANALYTICS</div>
+    <h1>股票趋势与风险分析</h1>
+    <p>把 CSV 喂进来，自动计算趋势、技术指标、AI 涨跌概率与样本外回测。数据只在本地浏览器处理，不上传服务器。</p>
+    <div class="hero-chips">
+      <span class="hero-chip"><b>CSV / 粘贴 / 示例</b> 三种数据入口</span>
+      <span class="hero-chip"><b>12 个特征</b> 可解释逻辑回归</span>
+      <span class="hero-chip"><b>Walk-forward</b> 样本外验证</span>
+      <span class="hero-chip"><b>零依赖</b> 双击即可运行</span>
+    </div>
+  </div>
+</header>
+
+<main class="shell">
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="card side-card">
+        <div class="side-title"><span class="step">1</span> 数据输入</div>
+        <div class="segmented" id="sourceTabs">
+          <button class="active" data-source="upload">上传 CSV</button>
+          <button data-source="paste">粘贴数据</button>
+          <button data-source="demo">示例数据</button>
+        </div>
+
+        <div id="panelUpload">
+          <div class="dropzone" id="dropzone">
+            <b>拖拽 CSV 到这里</b>
+            <span>或点击选择文件 · UTF-8 编码</span>
+            <button class="file-btn" id="pickFile" type="button">选择 CSV 文件</button>
+            <input type="file" id="fileInput" accept=".csv,.txt" class="hidden">
+          </div>
+        </div>
+
+        <div id="panelPaste" class="hidden">
+          <textarea id="pasteInput" placeholder="date,open,high,low,close,volume&#10;2026-01-02,100,102,99,101,1200000&#10;2026-01-03,101,103,100,102,1300000"></textarea>
+          <button class="btn wide" id="loadPaste" type="button">读取粘贴数据</button>
+        </div>
+
+        <div id="panelDemo" class="hidden">
+          <div class="alert info" style="margin-bottom:9px">示例为合成数据，仅用于演示模型与图表，不代表任何真实股票。</div>
+          <button class="btn teal wide" id="loadDemo" type="button">加载示例数据（1,030 个交易日）</button>
+        </div>
+
+        <label class="field"><span>标的名称（可选）</span><input type="text" id="tickerInput" placeholder="如 AAPL / 600519 / 0700.HK"></label>
+        <label class="check"><input type="checkbox" id="mergeData"> 追加到当前数据（按日期去重）</label>
+        <div class="status" id="dataStatus" style="margin-top:9px">尚未加载数据。</div>
+        <button class="btn wide" id="downloadTemplate" type="button">下载 CSV 模板</button>
+        <div class="hint">支持列：date, open, high, low, close, volume；中文列名（日期/开盘/最高/最低/收盘/成交量）也可。最少 30 行看图表；建议 150 行以上训练模型，120 行可尝试但结果不稳定。</div>
+      </section>
+
+      <section class="card side-card">
+        <div class="side-title"><span class="step">2</span> 模型设置</div>
+        <div class="row2">
+          <label class="field"><span>预测周期</span>
+            <select id="horizon">
+              <option value="1" selected>未来 1 日</option>
+              <option value="5">未来 5 日</option>
+              <option value="10">未来 10 日</option>
+            </select>
+          </label>
+          <label class="field"><span>最小训练集</span>
+            <select id="minTrain">
+              <option value="120">120 行</option>
+              <option value="180" selected>180 行</option>
+              <option value="250">250 行</option>
+            </select>
+          </label>
+        </div>
+        <label class="field"><span>做多阈值（概率）</span>
+          <div class="range-row"><input type="range" id="threshold" min="0.50" max="0.70" step="0.01" value="0.55"><span class="range-val" id="thresholdVal">55%</span></div>
+        </label>
+        <label class="field"><span>单边交易成本（%）</span><input type="number" id="cost" value="0.05" min="0" max="2" step="0.01"></label>
+        <button class="btn primary wide" id="runBtn" type="button">运行分析</button>
+        <div class="hint">模型用历史数据做 walk-forward 验证；阈值越高，交易越少、越保守。</div>
+      </section>
+
+      <section class="card side-card">
+        <div class="side-title"><span class="step">3</span> 读图顺序</div>
+        <div class="hint" style="margin-top:0">
+          <b style="color:var(--navy)">总览</b>：趋势、关键位、风险。<br>
+          <b style="color:var(--navy)">AI 模型</b>：上涨概率、OOS 准确率、特征贡献。<br>
+          <b style="color:var(--navy)">回测</b>：策略 vs 买入持有、回撤、交易记录。<br>
+          <b style="color:var(--navy)">数据</b>：原始数据、质量检查、下载信号。
+        </div>
+      </section>
+      <div class="disclaimer">本工具仅用于研究与教育，不构成投资建议。任何模型都无法保证未来收益；请独立判断并控制风险。</div>
+    </aside>
+
+    <section class="main">
+      <div class="empty" id="emptyState">
+        <div class="empty-inner">
+          <div class="empty-icon">↗</div>
+          <h2>先喂一份股票数据</h2>
+          <p>上传 CSV、粘贴表格，或直接加载示例数据。系统会自动计算趋势、指标、AI 概率与回测。</p>
+          <button class="btn teal" id="emptyDemo" type="button" style="margin-top:16px">加载示例数据</button>
+        </div>
+      </div>
+
+      <div id="analysis" class="hidden">
+        <div id="globalAlert"></div>
+        <div class="tickerbar">
+          <div>
+            <div class="ticker-name"><h2 id="tickerName">—</h2><span class="badge" id="tickerBadge">—</span></div>
+            <div class="ticker-meta" id="tickerMeta">—</div>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap">
+            <div class="price-box"><b id="lastPrice">—</b><span class="chg" id="lastChange">—</span></div>
+            <div class="signal flat" id="signalBadge"><span class="dot"></span><span id="signalText">等待分析</span></div>
+          </div>
+        </div>
+
+        <div class="kpis" id="kpis"></div>
+
+        <nav class="tabs" id="tabs">
+          <button class="active" data-tab="overview">总览</button>
+          <button data-tab="model">AI 模型</button>
+          <button data-tab="backtest">回测</button>
+          <button data-tab="data">数据</button>
+        </nav>
+
+        <section id="tab-overview" class="tab-body">
+          <div class="card chart-card">
+            <div class="chart-head">
+              <h3>价格、均线与成交量</h3>
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <select id="rangeSelect" class="mini-select">
+                <option value="120">近 120 日</option>
+                <option value="250">近 1 年</option>
+                <option value="500" selected>近 2 年</option>
+                <option value="0">全部</option>
+              </select>
+              <div class="legend">
+                <span><i style="background:#d92d20"></i>上涨</span>
+                <span><i style="background:#067647"></i>下跌</span>
+                <span><i style="background:#0e7490"></i>SMA20</span>
+                <span><i style="background:#b45309"></i>SMA60</span>
+                <span><i style="background:#98a2b3"></i>布林带</span>
+              </div>
+              </div>
+            </div>
+            <div class="chart-wrap"><canvas id="priceChart"></canvas><div class="tooltip" id="priceTooltip"></div></div>
+          </div>
+          <div class="grid2 equal">
+            <div class="card pad"><h3>趋势判断</h3><div id="trendBox"></div></div>
+            <div class="card pad"><h3>关键位与风险</h3><div id="riskBox"></div></div>
+          </div>
+        </section>
+
+        <section id="tab-model" class="tab-body hidden">
+          <div class="grid2 equal">
+            <div class="card gauge-card">
+              <canvas id="gauge" width="280" height="160"></canvas>
+              <div class="gauge-value" id="gaugeValue">—</div>
+              <div class="gauge-label" id="gaugeLabel">下一期上涨概率</div>
+              <div class="gauge-sub" id="gaugeSub">—</div>
+            </div>
+            <div class="card pad">
+              <div class="card-head"><h3>样本外表现</h3><span class="badge" id="modelQuality">—</span></div>
+              <div class="metric-grid" id="modelMetrics"></div>
+              <div class="mini-note" id="modelNote">—</div>
+            </div>
+          </div>
+          <div class="card pad">
+            <div class="card-head"><h3>特征贡献</h3><span class="sub">系数 × 最新标准化值；正=推高概率，负=压低概率</span></div>
+            <div id="featureBars"></div>
+            <div class="mini-note">这只是模型解释，不是因果判断。特征高度相关时，单项贡献会被分摊。</div>
+          </div>
+          <div class="card pad">
+            <h3>方法和边界</h3>
+            <div class="alert info" style="margin-top:6px">
+              <b>模型：</b>L2 正则逻辑回归，12 个价量特征；标签为“未来 N 日收益是否为正”。<br>
+              <b>验证：</b>按时间顺序 walk-forward，训练集只使用测试点之前的数据，并在训练/测试之间留出 N 日 purge，避免未来函数。<br>
+              <b>回测：</b>概率 ≥ 阈值时做多，否则空仓；计入单边交易成本；与同期买入持有对比。<br>
+              <b>边界：</b>不处理停牌、涨跌停、复权、分红、滑点、流动性；样本外表现不代表未来。
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-backtest" class="tab-body hidden">
+          <div class="card chart-card">
+            <div class="chart-head">
+              <h3>策略净值 vs 买入持有</h3>
+              <div class="legend"><span><i style="background:#0e7490"></i>AI 策略</span><span><i style="background:#98a2b3"></i>买入持有</span></div>
+            </div>
+            <div class="chart-wrap"><canvas id="equityChart"></canvas></div>
+          </div>
+          <div class="kpis" id="backtestMetrics"></div>
+          <div class="card pad">
+            <div class="card-head"><h3>交易记录</h3><span class="sub">只显示最近 40 条</span></div>
+            <div class="table-wrap"><table id="tradesTable"></table></div>
+          </div>
+        </section>
+
+        <section id="tab-data" class="tab-body hidden">
+          <div class="card pad">
+            <div class="card-head"><h3>数据质量</h3><span class="badge" id="dataQualityBadge">—</span></div>
+            <div id="dataQuality"></div>
+          </div>
+          <div class="card pad">
+            <div class="card-head"><h3>数据预览</h3><span class="sub">最近 40 行</span></div>
+            <div class="table-wrap"><table id="dataTable"></table></div>
+          </div>
+          <div class="card pad">
+            <h3>导出</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              <button class="btn" id="downloadSignals" type="button">下载信号 CSV</button>
+              <button class="btn" id="downloadData" type="button">下载清洗后数据</button>
+              <button class="btn" id="downloadReport" type="button">下载分析摘要 CSV</button>
+            </div>
+            <div class="mini-note">信号 CSV 含日期、收盘价、AI 概率、信号、未来收益；可导入 Excel 或你的交易系统。</div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <b>StockLens AI</b> · 本地股票趋势与风险分析 · 数据只在浏览器内处理 · 模型输出不是投资建议。  
+  使用时请确保 CSV 为 UTF-8 编码；A 股/港股请自行确认复权与停牌处理。
+</footer>
+
+<script>'use strict';
+
+/* ================= data ================= */
+const SAMPLE_CSV = "date,open,high,low,close,volume\n2023-01-03,86.05,86.47,85.06,85.44,2514247\n2023-01-04,85.14,85.94,84.97,85.89,2227910\n2023-01-05,85.91,86.92,85.72,86.38,2915805\n2023-01-06,86.5,86.98,85.88,86.2,3558405\n2023-01-09,85.63,85.68,84.44,84.46,4575857\n2023-01-10,84.97,85.9,84.55,85.69,4531774\n2023-01-11,85.45,86.43,85.2,86.11,2140628\n2023-01-12,86.91,87.92,86.07,87.9,3045382\n2023-01-13,87.73,88.01,86.8,86.96,2589611\n2023-01-16,86.81,88.51,86.54,88.38,3244777\n2023-01-17,88.26,90.27,87.61,89.72,3471043\n2023-01-18,89.2,90.33,88.96,89.82,2721379\n2023-01-19,89.84,90.19,88.99,89.49,3187292\n2023-01-20,89.39,89.88,89.06,89.51,2534732\n2023-01-23,89.86,90.11,88.94,89.26,2953181\n2023-01-24,89.66,90.29,88.96,89.15,2144773\n2023-01-25,89.02,89.16,86.81,86.88,3732647\n2023-01-26,87.43,88.29,85.55,86.29,2521005\n2023-01-27,86.49,86.67,84.9,85.26,3575083\n2023-01-30,84.96,85.76,84.12,85.49,3916369\n2023-01-31,85.12,87.81,84.89,87.42,3422387\n2023-02-01,87.52,89.17,87.12,88.77,2447365\n2023-02-02,88.82,90.85,88.36,90.31,2882861\n2023-02-03,90.24,92.92,89.85,92.77,3532652\n2023-02-06,92.64,94.72,92.4,94.41,3203211\n2023-02-07,94.54,96.17,93.9,94.56,2163385\n2023-02-08,94.71,95.26,94.65,94.84,2774676\n2023-02-09,94.65,95.92,94.4,95.21,3860588\n2023-02-10,95.05,95.17,94.11,94.62,2201373\n2023-02-13,94.39,95.45,94.2,95.06,2993501\n2023-02-14,94.43,94.99,91.96,93.01,3654859\n2023-02-15,92.98,93.08,92.38,92.41,3269076\n2023-02-16,92.63,93.48,91.07,91.1,2807577\n2023-02-17,90.79,91.74,90.79,91.14,2518888\n2023-02-20,91.07,93.52,90.72,93.03,3407194\n2023-02-21,92.87,92.88,92.25,92.73,2686679\n2023-02-22,92.57,93.39,92.01,92.07,4799581\n2023-02-23,92.44,94.0,91.98,93.98,4507960\n2023-02-24,93.62,94.71,91.95,94.42,3388214\n2023-02-27,94.59,94.92,92.94,92.99,2872801\n2023-02-28,92.98,93.23,91.79,92.66,3487493\n2023-03-01,92.96,93.46,91.21,92.21,2990513\n2023-03-02,91.95,93.02,90.1,90.39,4113002\n2023-03-03,90.09,92.54,89.12,91.87,3392540\n2023-03-06,91.73,94.18,91.66,93.43,3910881\n2023-03-07,93.36,94.51,92.79,94.14,4291097\n2023-03-08,94.19,99.17,93.57,98.11,4342015\n2023-03-09,98.08,104.37,98.0,104.17,8943568\n2023-03-10,104.83,110.92,104.01,109.84,6767516\n2023-03-13,110.24,110.63,108.94,109.76,3113886\n2023-03-14,109.6,111.8,108.8,109.78,2100586\n2023-03-15,110.06,111.85,109.66,111.36,2814321\n2023-03-16,110.41,111.35,109.27,110.14,3656610\n2023-03-17,109.49,109.86,107.96,108.59,2793775\n2023-03-20,108.41,110.63,106.36,109.83,7073804\n2023-03-21,109.52,110.18,108.86,109.51,2657187\n2023-03-22,109.36,109.39,107.89,108.49,2720285\n2023-03-23,108.96,108.99,108.23,108.37,2984619\n2023-03-24,107.81,109.02,107.0,108.45,3279271\n2023-03-27,109.19,110.05,108.7,109.86,2779560\n2023-03-28,109.73,112.05,109.73,110.92,2692269\n2023-03-29,111.53,112.75,109.23,109.73,6257146\n2023-03-30,109.25,109.94,109.06,109.8,2175951\n2023-03-31,109.89,111.65,109.63,111.37,7051965\n2023-04-03,111.2,114.27,110.55,112.24,5173810\n2023-04-04,112.66,114.85,109.41,109.88,3460868\n2023-04-05,110.06,110.29,108.85,109.75,2828941\n2023-04-06,110.03,110.5,105.02,105.54,3694998\n2023-04-07,105.06,105.88,101.39,101.62,5690183\n2023-04-10,100.65,101.7,100.34,100.35,3544081\n2023-04-11,100.16,101.84,99.41,101.09,4474309\n2023-04-12,100.72,104.31,100.28,103.28,6352250\n2023-04-13,103.67,105.14,103.02,105.0,4007179\n2023-04-14,105.32,109.97,104.49,109.75,6762635\n2023-04-17,109.57,109.63,108.06,108.16,3254331\n2023-04-18,107.84,109.55,106.99,108.87,2813433\n2023-04-19,109.05,110.02,106.38,106.91,3054237\n2023-04-20,107.09,108.53,106.95,107.81,2724703\n2023-04-21,107.94,110.25,106.77,108.74,2165009\n2023-04-24,108.13,108.54,105.35,105.57,5139754\n2023-04-25,105.38,105.9,100.54,101.65,4516214\n2023-04-26,101.85,103.04,99.1,99.3,4848300\n2023-04-27,99.86,100.08,95.32,97.18,5681512\n2023-04-28,98.09,98.34,98.08,98.19,2547281\n2023-05-01,98.41,99.23,95.18,95.19,3303869\n2023-05-02,94.57,94.85,91.84,92.18,3362287\n2023-05-03,92.88,93.94,92.15,93.65,3068837\n2023-05-04,93.97,94.98,92.72,93.39,3904826\n2023-05-05,93.51,94.96,93.32,94.57,3510858\n2023-05-08,94.65,96.5,94.45,95.7,2120816\n2023-05-09,96.66,96.83,96.38,96.69,1967871\n2023-05-10,96.37,97.11,95.82,96.25,1865727\n2023-05-11,95.86,96.63,94.54,96.41,3126599\n2023-05-12,95.99,97.99,95.89,96.77,3702857\n2023-05-15,97.59,98.06,95.33,96.31,4272632\n2023-05-16,95.89,96.37,95.82,95.88,2805152\n2023-05-17,95.54,95.88,92.16,93.24,4114739\n2023-05-18,93.02,93.33,91.08,91.1,5543067\n2023-05-19,90.86,93.13,90.09,91.44,1883067\n2023-05-22,91.32,92.14,88.08,88.49,4496709\n2023-05-23,88.46,89.9,88.13,88.8,2183518\n2023-05-24,88.82,89.1,87.8,87.94,1855438\n2023-05-25,87.87,87.88,86.77,86.8,3069625\n2023-05-26,86.64,86.72,85.56,86.23,2601589\n2023-05-29,86.09,86.96,85.23,85.45,1596530\n2023-05-30,85.69,87.15,85.65,86.36,2114084\n2023-05-31,86.1,88.1,85.35,87.44,1885077\n2023-06-01,87.76,87.82,86.01,86.5,3448207\n2023-06-02,86.42,86.73,85.79,86.56,2588338\n2023-06-05,86.73,89.25,85.98,88.97,3683716\n2023-06-06,88.6,89.06,88.17,89.01,2171397\n2023-06-07,89.17,89.23,86.86,87.23,3817654\n2023-06-08,87.48,88.44,85.56,86.39,2668629\n2023-06-09,86.56,88.3,86.23,88.01,1775135\n2023-06-12,88.3,88.89,87.76,88.74,1663780\n2023-06-13,88.98,89.43,88.18,88.8,3139545\n2023-06-14,89.15,90.4,88.76,89.82,3104579\n2023-06-15,90.19,90.97,89.93,90.73,2503070\n2023-06-16,91.13,94.38,91.03,93.19,1993373\n2023-06-19,92.98,97.04,92.42,96.58,3268494\n2023-06-20,96.45,97.48,96.13,97.15,1946316\n2023-06-21,97.19,97.24,95.21,95.36,1674060\n2023-06-22,95.44,95.93,94.63,95.1,2927982\n2023-06-23,95.21,95.88,95.07,95.28,1387140\n2023-06-26,94.97,95.44,94.57,94.62,1898450\n2023-06-27,94.45,94.6,94.15,94.19,1686002\n2023-06-28,94.26,96.27,94.07,95.74,1532755\n2023-06-29,95.94,98.24,94.88,97.3,2350848\n2023-06-30,97.59,97.68,95.89,96.12,4102373\n2023-07-03,95.94,96.28,92.95,92.96,3983807\n2023-07-04,92.6,93.03,89.56,89.87,2692010\n2023-07-05,89.96,90.18,88.51,88.65,1871859\n2023-07-06,88.72,90.28,88.69,90.24,1981176\n2023-07-07,90.04,90.85,90.0,90.6,2294622\n2023-07-10,90.92,91.27,90.69,90.95,1152051\n2023-07-11,90.96,91.51,89.76,89.89,1568220\n2023-07-12,90.25,90.25,89.24,89.52,1512880\n2023-07-13,89.67,90.05,87.55,88.35,2276058\n2023-07-14,88.81,88.99,88.44,88.65,1800816\n2023-07-17,88.34,89.79,87.96,89.49,2114458\n2023-07-18,89.33,89.54,88.71,88.81,1281779\n2023-07-19,89.12,89.85,89.07,89.65,1589981\n2023-07-20,89.56,89.96,89.07,89.17,1602759\n2023-07-21,89.38,91.03,88.46,90.45,2820231\n2023-07-24,90.42,91.83,90.08,91.6,1262121\n2023-07-25,91.36,93.05,91.31,92.48,1807555\n2023-07-26,92.28,92.7,92.02,92.21,1392630\n2023-07-27,92.1,92.72,91.57,92.27,2023955\n2023-07-28,92.35,93.92,92.19,93.37,1478835\n2023-07-31,93.16,93.75,93.09,93.26,2268919\n2023-08-01,93.61,94.55,93.31,94.27,1379598\n2023-08-02,94.23,94.32,93.45,93.6,1176536\n2023-08-03,92.93,92.94,91.74,92.22,2158469\n2023-08-04,92.51,92.66,89.95,90.66,2077887\n2023-08-07,90.42,92.38,90.1,91.62,1905724\n2023-08-08,91.61,92.15,90.73,92.09,1819750\n2023-08-09,92.21,92.54,91.71,91.84,1118689\n2023-08-10,91.96,94.96,91.3,93.8,2577543\n2023-08-11,94.16,96.3,93.1,95.81,2286639\n2023-08-14,96.31,97.72,96.17,97.63,1412237\n2023-08-15,97.53,99.31,97.25,99.03,1963260\n2023-08-16,98.93,103.23,98.82,102.03,2207766\n2023-08-17,101.75,103.12,101.45,103.03,2591897\n2023-08-18,103.8,107.52,103.21,106.93,1767189\n2023-08-21,106.82,106.9,106.33,106.86,1654523\n2023-08-22,107.16,107.22,106.6,106.77,1247015\n2023-08-23,106.29,107.35,105.29,107.26,1671487\n2023-08-24,107.55,111.07,107.48,110.37,2107165\n2023-08-25,109.73,112.93,109.3,112.49,3165043\n2023-08-28,112.16,112.57,110.87,111.5,2711501\n2023-08-29,111.59,114.49,111.22,114.4,3114484\n2023-08-30,114.94,115.13,114.78,114.99,2042148\n2023-08-31,115.23,116.82,115.22,116.64,2496639\n2023-09-01,116.5,120.63,116.38,120.31,2158783\n2023-09-04,119.75,122.23,119.35,121.9,2923211\n2023-09-05,121.92,123.69,121.61,123.01,2539654\n2023-09-06,122.94,123.81,122.58,123.39,1821839\n2023-09-07,122.79,124.33,121.7,121.79,2659076\n2023-09-08,121.72,122.91,121.04,122.51,2684901\n2023-09-11,121.87,123.07,121.55,122.95,2632220\n2023-09-12,122.57,123.21,119.86,119.9,4947331\n2023-09-13,119.32,119.63,116.07,117.75,3458127\n2023-09-14,117.43,119.08,117.07,118.07,2645679\n2023-09-15,117.93,118.78,114.31,114.48,3122409\n2023-09-18,114.32,114.66,110.69,111.61,3030806\n2023-09-19,110.78,111.4,106.75,107.33,2966714\n2023-09-20,107.56,108.57,107.16,107.83,1462331\n2023-09-21,107.76,108.87,106.19,107.01,2140170\n2023-09-22,106.95,107.15,101.77,102.53,3129093\n2023-09-25,102.21,103.85,101.58,103.84,4883831\n2023-09-26,104.37,107.78,103.98,106.65,4246279\n2023-09-27,107.06,107.4,106.86,107.09,2496425\n2023-09-28,106.77,107.45,105.56,107.03,2436149\n2023-09-29,107.66,110.14,107.11,109.67,2627107\n2023-10-02,109.58,113.24,108.64,112.8,4356740\n2023-10-03,112.83,114.2,112.59,113.9,2908223\n2023-10-04,113.16,113.48,110.69,111.29,3113478\n2023-10-05,111.15,115.67,110.98,114.24,3676686\n2023-10-06,114.35,117.21,114.23,116.9,2592289\n2023-10-09,117.03,117.67,116.65,117.18,1816858\n2023-10-10,117.69,121.16,117.61,120.29,3022598\n2023-10-11,120.65,123.24,120.02,122.0,3540069\n2023-10-12,121.75,123.86,120.96,123.61,4606860\n2023-10-13,124.54,125.52,124.17,124.61,1923243\n2023-10-16,124.77,126.47,123.55,123.74,3533773\n2023-10-17,123.59,125.54,123.16,124.42,2218781\n2023-10-18,125.75,130.61,124.96,130.32,4772495\n2023-10-19,129.72,132.07,129.5,130.66,2696253\n2023-10-20,129.97,130.91,128.36,129.33,2059183\n2023-10-23,129.22,130.04,126.84,127.74,6668248\n2023-10-24,127.59,128.1,122.86,123.97,4209261\n2023-10-25,123.39,124.65,121.38,123.91,2451067\n2023-10-26,124.83,125.94,123.65,123.85,3348061\n2023-10-27,122.57,123.5,119.97,120.43,2610294\n2023-10-30,120.66,122.01,119.59,121.98,2291961\n2023-10-31,122.24,124.9,121.42,123.92,2745200\n2023-11-01,123.59,124.69,121.66,122.39,4015584\n2023-11-02,121.78,124.09,121.38,122.08,3445883\n2023-11-03,122.63,124.41,118.11,119.17,3614709\n2023-11-06,119.53,121.02,119.1,120.45,2613208\n2023-11-07,120.2,120.59,117.6,118.18,4948583\n2023-11-08,117.9,122.54,117.68,121.53,5639100\n2023-11-09,120.87,124.12,120.54,123.35,8332778\n2023-11-10,123.51,125.11,120.15,120.92,3383637\n2023-11-13,121.16,121.79,118.63,118.66,4574438\n2023-11-14,118.55,121.63,117.6,120.81,4436240\n2023-11-15,120.96,121.78,120.04,120.2,2750381\n2023-11-16,120.14,120.88,119.53,120.54,2273126\n2023-11-17,120.13,120.55,119.36,119.4,5022211\n2023-11-20,119.85,120.8,117.06,117.41,4154016\n2023-11-21,118.1,119.24,116.93,116.96,2981912\n2023-11-22,116.7,119.53,114.63,118.8,3105148\n2023-11-23,117.87,120.35,116.24,119.47,3858152\n2023-11-24,119.85,122.37,119.67,121.27,2838856\n2023-11-27,121.7,123.04,121.01,122.93,2534084\n2023-11-28,122.77,125.69,122.44,124.7,4601232\n2023-11-29,125.51,128.73,125.07,128.22,3175577\n2023-11-30,128.25,131.88,128.0,130.93,5538942\n2023-12-01,130.35,135.1,128.67,134.8,7035275\n2023-12-04,135.18,135.39,132.75,133.41,2542573\n2023-12-05,134.24,134.47,130.69,131.55,3622832\n2023-12-06,130.86,134.58,129.99,132.33,3929082\n2023-12-07,132.09,136.54,131.0,135.75,5729457\n2023-12-08,136.56,138.11,136.07,137.78,5065133\n2023-12-11,137.97,138.86,136.95,137.18,3183448\n2023-12-12,135.55,136.34,133.9,134.09,4891658\n2023-12-13,134.28,136.34,133.02,135.99,3629879\n2023-12-14,135.62,143.15,134.76,142.66,7005806\n2023-12-15,143.98,146.02,142.8,143.06,3691334\n2023-12-18,143.19,144.27,140.36,140.74,3473262\n2023-12-19,141.01,146.67,140.39,146.63,8116204\n2023-12-20,146.12,151.65,145.58,151.13,9188518\n2023-12-21,150.73,153.24,148.68,152.13,5994602\n2023-12-22,152.76,154.22,149.52,149.56,4539928\n2023-12-25,150.47,154.4,148.53,153.23,4698331\n2023-12-26,153.91,155.41,149.17,150.57,5647373\n2023-12-27,151.6,152.03,150.24,151.95,3095101\n2023-12-28,152.13,153.27,151.46,152.43,2891553\n2023-12-29,151.77,154.03,148.02,149.63,3421445\n2024-01-01,150.1,150.14,147.83,148.73,4004704\n2024-01-02,147.58,150.23,146.78,149.3,3392763\n2024-01-03,149.78,154.97,149.53,154.18,4034798\n2024-01-04,153.57,156.32,152.46,155.11,4337574\n2024-01-05,154.43,155.65,148.25,149.99,3527357\n2024-01-08,150.08,152.86,149.07,149.78,4622336\n2024-01-09,150.09,150.5,143.43,144.6,4071348\n2024-01-10,144.06,148.38,143.58,147.1,5102117\n2024-01-11,146.99,149.74,146.59,149.62,4920118\n2024-01-12,150.28,154.65,148.93,153.25,4772742\n2024-01-15,154.05,158.65,153.43,158.0,6744070\n2024-01-16,158.59,159.03,156.66,157.42,3598428\n2024-01-17,157.47,159.77,156.89,158.71,3533333\n2024-01-18,159.54,160.53,158.21,159.39,1915995\n2024-01-19,160.07,160.17,157.39,158.37,2910029\n2024-01-22,157.36,157.76,155.58,155.67,2864852\n2024-01-23,155.76,158.52,152.99,153.06,3227243\n2024-01-24,153.51,153.52,146.13,147.3,5376973\n2024-01-25,147.7,147.88,145.82,146.5,2660054\n2024-01-26,145.36,146.11,144.83,144.96,2426547\n2024-01-29,145.24,145.43,143.07,143.76,2579266\n2024-01-30,143.28,144.03,140.79,141.0,5234468\n2024-01-31,140.87,141.78,139.3,139.82,3904418\n2024-02-01,140.51,142.14,139.81,141.75,2822165\n2024-02-02,142.44,144.13,142.32,143.27,2815704\n2024-02-05,143.9,144.75,139.78,140.35,3504350\n2024-02-06,141.08,142.16,135.99,136.96,3035354\n2024-02-07,136.63,137.75,135.86,135.96,1937166\n2024-02-08,135.73,136.4,133.24,133.57,2093653\n2024-02-09,133.88,134.83,133.8,134.41,1934737\n2024-02-12,134.72,135.48,133.61,133.75,1770464\n2024-02-13,133.69,133.76,132.93,133.23,1917336\n2024-02-14,133.33,133.65,133.31,133.62,2678562\n2024-02-15,133.07,133.73,130.84,131.07,2658298\n2024-02-16,131.49,132.21,129.87,130.66,2273164\n2024-02-19,131.2,131.21,129.57,129.75,1812973\n2024-02-20,129.98,132.5,129.53,131.78,2392603\n2024-02-21,131.8,131.87,131.02,131.13,1922358\n2024-02-22,130.77,132.71,130.06,132.27,1990878\n2024-02-23,131.68,133.85,130.26,133.6,3208068\n2024-02-26,133.58,133.83,130.67,131.99,2735265\n2024-02-27,131.55,131.57,131.11,131.21,4013040\n2024-02-28,130.93,131.35,130.47,131.29,1920624\n2024-02-29,131.49,133.67,131.33,133.17,3756662\n2024-03-01,132.79,132.99,132.69,132.94,2104847\n2024-03-04,132.81,133.35,131.18,131.35,2664990\n2024-03-05,131.59,131.88,131.33,131.36,2501007\n2024-03-06,130.98,132.54,127.96,128.86,3320084\n2024-03-07,129.44,129.97,129.05,129.1,1953876\n2024-03-08,128.46,128.84,125.86,126.38,2232636\n2024-03-11,126.01,126.83,122.93,123.01,4273402\n2024-03-12,123.18,125.17,123.13,123.79,1478945\n2024-03-13,124.06,124.47,123.43,123.59,2617761\n2024-03-14,124.0,124.0,122.12,123.31,1458451\n2024-03-15,123.0,124.89,122.82,123.94,1477158\n2024-03-18,124.06,124.26,123.43,123.89,1501417\n2024-03-19,123.88,125.29,123.39,125.28,1610393\n2024-03-20,124.89,126.22,120.05,120.55,2638358\n2024-03-21,120.26,120.73,119.57,120.42,1218309\n2024-03-22,120.97,122.07,120.76,121.84,2346055\n2024-03-25,121.9,123.03,118.53,118.55,3019074\n2024-03-26,118.18,118.58,116.08,116.45,1466143\n2024-03-27,116.9,117.44,116.49,116.98,2042674\n2024-03-28,116.92,117.22,112.22,113.9,1809926\n2024-03-29,114.69,114.96,112.7,114.15,1934538\n2024-04-01,114.46,115.37,114.38,115.35,1272114\n2024-04-02,115.3,115.78,113.16,113.46,2384832\n2024-04-03,112.75,113.46,111.37,113.26,2308134\n2024-04-04,113.88,115.07,112.88,114.93,2011016\n2024-04-05,114.61,114.89,113.79,114.06,1333136\n2024-04-08,113.97,115.99,113.72,114.42,1218238\n2024-04-09,114.56,115.45,112.32,113.65,1779783\n2024-04-10,114.48,116.22,114.21,114.47,1190637\n2024-04-11,114.99,119.56,114.36,119.12,2834692\n2024-04-12,118.5,120.9,118.14,120.43,2277478\n2024-04-15,120.81,121.34,119.08,120.59,1105601\n2024-04-16,120.73,120.85,120.26,120.68,1384474\n2024-04-17,120.39,121.6,119.75,120.94,2216045\n2024-04-18,120.67,123.72,120.26,123.12,1810561\n2024-04-19,123.25,124.81,121.26,123.01,1812820\n2024-04-22,123.1,124.26,122.95,123.63,2285821\n2024-04-23,122.35,124.01,121.98,122.98,2073620\n2024-04-24,123.43,124.56,123.39,124.41,1506110\n2024-04-25,125.12,126.92,124.3,125.97,1519828\n2024-04-26,126.55,126.58,125.48,126.11,1155089\n2024-04-29,126.87,128.1,126.05,126.92,1743484\n2024-04-30,125.96,127.11,122.52,123.62,2001106\n2024-05-01,124.4,124.42,122.52,122.64,2339358\n2024-05-02,122.88,124.03,122.84,123.75,1967442\n2024-05-03,124.31,125.59,124.3,125.58,1416639\n2024-05-06,125.75,129.96,124.44,129.83,2076072\n2024-05-07,130.39,131.3,129.06,130.04,2264091\n2024-05-08,130.08,132.0,129.03,131.93,1602112\n2024-05-09,132.27,135.67,131.22,134.27,1882296\n2024-05-10,134.63,138.17,133.58,137.27,2375849\n2024-05-13,137.8,139.47,133.27,134.45,2082101\n2024-05-14,133.72,135.63,133.33,134.63,1398561\n2024-05-15,133.65,135.55,129.45,129.63,2663504\n2024-05-16,129.54,130.75,124.04,125.92,2035628\n2024-05-17,125.99,127.36,121.98,122.13,2074049\n2024-05-20,121.21,121.39,116.36,118.31,1876311\n2024-05-21,118.74,118.88,117.6,117.89,2446931\n2024-05-22,116.88,118.05,115.13,116.08,1327815\n2024-05-23,116.27,116.96,114.88,115.16,1639079\n2024-05-24,115.84,117.82,108.43,109.9,4288834\n2024-05-27,110.81,111.81,103.36,104.7,3956247\n2024-05-28,105.83,108.11,105.62,107.4,1465148\n2024-05-29,106.54,107.46,102.58,104.61,1597476\n2024-05-30,104.7,105.04,103.68,104.73,1589645\n2024-05-31,105.24,105.4,104.64,104.92,1233543\n2024-06-03,104.98,107.19,102.72,105.78,2202519\n2024-06-04,106.5,108.81,105.47,108.23,2506301\n2024-06-05,108.56,111.43,106.97,109.65,1624518\n2024-06-06,109.41,111.23,107.13,111.21,2735650\n2024-06-07,110.7,111.61,107.99,108.92,3736377\n2024-06-10,108.26,110.18,106.72,110.07,1721381\n2024-06-11,111.26,115.35,111.0,114.2,2888785\n2024-06-12,115.59,119.99,115.1,117.99,3146920\n2024-06-13,117.29,117.38,116.79,117.04,1410441\n2024-06-14,116.74,117.67,115.08,115.26,2961625\n2024-06-17,115.12,115.26,112.83,112.98,2349480\n2024-06-18,113.79,114.38,108.56,110.99,3196972\n2024-06-19,111.4,111.54,107.97,110.1,2240596\n2024-06-20,109.92,111.84,107.28,109.09,3357217\n2024-06-21,108.63,110.82,106.93,107.55,1837423\n2024-06-24,107.58,108.29,103.72,104.2,2873807\n2024-06-25,105.83,107.08,96.28,96.83,6519479\n2024-06-26,96.0,96.56,90.41,91.08,4443533\n2024-06-27,90.7,91.09,89.53,89.69,1760377\n2024-06-28,89.09,89.29,86.73,86.84,4257674\n2024-07-01,87.52,90.91,87.06,90.7,3287295\n2024-07-02,90.97,91.36,90.57,90.59,2788993\n2024-07-03,89.93,96.8,88.94,94.8,6111506\n2024-07-04,95.29,96.73,93.42,96.21,2390740\n2024-07-05,96.14,99.21,94.34,98.82,2573836\n2024-07-08,99.59,101.13,99.52,100.86,2464016\n2024-07-09,100.23,102.86,98.86,102.81,2834600\n2024-07-10,102.71,102.74,100.07,100.58,5391003\n2024-07-11,100.77,104.06,99.47,103.46,6433023\n2024-07-12,103.23,103.39,96.66,98.22,5300356\n2024-07-15,97.54,98.23,97.4,98.22,3624800\n2024-07-16,98.0,101.89,97.89,100.58,5136238\n2024-07-17,99.58,99.68,97.92,98.38,2723569\n2024-07-18,98.02,99.95,96.84,97.7,4224328\n2024-07-19,96.69,96.87,94.2,94.28,3171468\n2024-07-22,94.05,98.26,93.2,97.61,3342741\n2024-07-23,98.45,103.07,98.08,101.05,3760739\n2024-07-24,100.51,100.85,100.35,100.73,2390891\n2024-07-25,100.82,101.25,96.13,96.62,8304377\n2024-07-26,97.44,98.64,96.15,97.78,2158061\n2024-07-29,97.37,99.14,93.93,95.4,3821499\n2024-07-30,95.69,98.33,95.14,97.36,3360065\n2024-07-31,97.37,97.54,96.27,96.37,2214336\n2024-08-01,96.7,96.77,95.63,95.82,2966594\n2024-08-02,96.01,96.68,95.7,96.31,2411060\n2024-08-05,96.48,98.98,96.11,98.9,2952249\n2024-08-06,99.22,99.97,97.34,97.95,3301388\n2024-08-07,98.46,99.86,98.06,99.03,2546732\n2024-08-08,99.42,101.68,99.29,101.07,8777327\n2024-08-09,100.55,100.59,99.22,99.59,2305787\n2024-08-12,99.15,101.23,98.22,100.97,2762741\n2024-08-13,101.5,101.54,99.54,100.12,6049894\n2024-08-14,100.5,102.47,99.91,102.07,3502336\n2024-08-15,102.76,102.89,101.85,102.32,2594166\n2024-08-16,102.04,102.35,101.49,102.14,2357579\n2024-08-19,102.51,102.64,101.41,102.57,2029501\n2024-08-20,102.67,104.4,102.2,103.28,2738632\n2024-08-21,103.33,103.94,103.11,103.76,3233403\n2024-08-22,104.08,105.42,103.99,104.06,2178369\n2024-08-23,104.52,105.11,104.24,104.32,2270316\n2024-08-26,103.71,104.15,103.42,103.89,2814251\n2024-08-27,103.43,104.58,102.75,104.27,2300168\n2024-08-28,104.37,104.79,102.85,104.76,2272121\n2024-08-29,105.0,106.72,104.67,106.49,3753051\n2024-08-30,106.09,106.66,105.39,105.47,2516489\n2024-09-02,105.29,105.6,101.87,102.43,4481860\n2024-09-03,102.64,102.92,100.92,100.99,3185459\n2024-09-04,100.69,101.36,99.27,99.28,3249883\n2024-09-05,99.02,99.89,98.68,99.23,2254945\n2024-09-06,99.13,100.3,99.02,100.11,4036705\n2024-09-09,100.01,100.1,99.59,99.8,3470510\n2024-09-10,99.76,100.36,98.45,98.67,4589572\n2024-09-11,99.27,99.32,97.3,97.67,3204487\n2024-09-12,97.7,99.9,97.5,99.65,3075317\n2024-09-13,99.98,99.98,99.46,99.71,5547757\n2024-09-16,99.72,100.06,98.95,99.09,5790468\n2024-09-17,98.61,99.02,98.54,98.88,5136109\n2024-09-18,99.05,99.35,97.64,97.92,3657056\n2024-09-19,97.8,98.61,96.72,96.86,3039863\n2024-09-20,96.5,96.63,95.19,95.2,3595914\n2024-09-23,95.24,95.66,94.8,95.39,2401305\n2024-09-24,95.02,95.64,94.86,95.34,3349959\n2024-09-25,94.82,95.71,94.31,94.82,2046491\n2024-09-26,94.91,94.93,92.79,93.55,5011148\n2024-09-27,93.28,94.51,90.33,90.93,5986563\n2024-09-30,90.71,90.73,89.38,90.11,3778461\n2024-10-01,90.12,90.64,88.96,89.26,3781218\n2024-10-02,89.61,90.01,88.1,88.31,3897609\n2024-10-03,88.63,89.38,87.51,87.98,2649540\n2024-10-04,87.69,90.8,87.61,90.41,5714491\n2024-10-07,89.99,92.9,89.77,92.17,4967028\n2024-10-08,92.35,92.71,91.93,92.59,2269988\n2024-10-09,92.68,94.68,92.14,94.6,6490867\n2024-10-10,94.72,96.45,94.34,96.23,3565932\n2024-10-11,95.39,96.5,95.12,96.24,3362602\n2024-10-14,96.32,96.77,94.59,95.46,2640187\n2024-10-15,95.2,98.22,94.97,98.02,4494769\n2024-10-16,97.91,100.65,97.6,99.93,3469455\n2024-10-17,100.28,100.94,98.36,99.02,2926343\n2024-10-18,99.09,100.35,98.93,99.14,2267363\n2024-10-21,98.69,102.76,98.38,101.89,5523304\n2024-10-22,101.86,104.75,101.73,104.29,4036298\n2024-10-23,103.72,104.38,102.6,102.92,3648441\n2024-10-24,102.8,105.71,102.58,105.33,6223905\n2024-10-25,104.61,105.89,104.06,105.77,2308227\n2024-10-28,105.82,106.44,104.87,106.1,1739441\n2024-10-29,106.02,108.28,105.28,107.97,6103639\n2024-10-30,108.28,109.4,108.11,108.71,2983115\n2024-10-31,107.77,114.64,106.15,113.99,6351845\n2024-11-01,113.75,118.92,112.74,118.22,4271920\n2024-11-04,118.18,123.33,117.5,122.82,6316523\n2024-11-05,121.72,128.31,120.49,127.99,7780333\n2024-11-06,128.0,128.88,127.35,127.81,2775851\n2024-11-07,126.87,127.67,124.92,126.83,1867330\n2024-11-08,127.06,127.21,126.27,126.32,2938388\n2024-11-11,126.05,127.39,120.34,122.32,3820699\n2024-11-12,122.12,127.49,121.38,126.75,3514478\n2024-11-13,126.63,127.69,126.32,127.5,1730886\n2024-11-14,126.33,126.51,124.48,125.21,1781950\n2024-11-15,124.47,126.14,124.16,125.94,3539474\n2024-11-18,125.91,127.04,125.02,126.9,3366314\n2024-11-19,128.0,128.24,125.44,126.2,2054130\n2024-11-20,127.37,135.27,125.64,134.09,6816781\n2024-11-21,133.72,139.59,133.3,139.3,4165102\n2024-11-22,140.92,144.05,139.37,142.85,2630222\n2024-11-25,142.57,142.91,142.06,142.38,1760300\n2024-11-26,142.27,142.66,139.9,140.14,3286440\n2024-11-27,140.71,140.76,138.54,139.56,2335345\n2024-11-28,139.64,140.85,139.56,139.92,1970368\n2024-11-29,138.68,139.46,136.28,136.67,1968042\n2024-12-02,136.89,143.39,136.54,141.22,2428104\n2024-12-03,140.99,150.87,140.21,148.09,5255994\n2024-12-04,149.18,153.18,148.31,150.08,1882659\n2024-12-05,149.3,149.57,144.56,145.13,4412287\n2024-12-06,143.8,148.27,143.19,146.38,2098271\n2024-12-09,146.13,148.63,145.28,148.43,2678934\n2024-12-10,147.85,148.39,145.58,146.32,3058836\n2024-12-11,146.49,148.3,145.07,147.0,1341657\n2024-12-12,147.36,149.61,142.28,144.16,4118705\n2024-12-13,143.2,144.68,140.29,141.35,1503354\n2024-12-16,140.89,145.07,140.59,143.71,1946160\n2024-12-17,144.03,144.97,143.35,144.37,1198264\n2024-12-18,144.3,146.68,143.13,146.28,1958118\n2024-12-19,145.68,146.58,144.56,145.67,1773581\n2024-12-20,146.53,148.56,146.0,148.25,1356081\n2024-12-23,147.96,151.15,147.5,150.11,2064132\n2024-12-24,148.73,149.46,148.36,149.04,1981293\n2024-12-25,149.47,149.96,145.87,146.55,2568181\n2024-12-26,147.0,147.43,144.64,144.84,1704707\n2024-12-27,144.47,145.52,140.05,140.11,2291541\n2024-12-30,139.19,140.36,131.1,132.8,3138828\n2024-12-31,132.6,134.52,131.34,134.17,1498132\n2025-01-01,134.6,135.98,133.03,134.61,1758761\n2025-01-02,135.49,136.17,133.62,134.41,1431859\n2025-01-03,134.24,136.39,133.8,136.36,3988686\n2025-01-06,136.67,137.02,135.29,135.96,1301191\n2025-01-07,136.47,137.03,132.72,134.86,1816133\n2025-01-08,135.79,138.11,132.76,133.8,1673057\n2025-01-09,135.06,135.64,131.95,132.23,1637391\n2025-01-10,132.45,134.4,130.81,131.13,2641362\n2025-01-13,131.03,131.71,130.24,130.32,1660456\n2025-01-14,130.6,131.11,129.53,130.28,1251594\n2025-01-15,130.22,131.65,129.21,129.23,1171821\n2025-01-16,129.26,129.61,126.47,128.2,1510564\n2025-01-17,129.89,131.13,128.68,129.62,1907634\n2025-01-20,130.36,130.63,126.78,127.05,1626640\n2025-01-21,126.96,128.13,124.08,124.16,1756116\n2025-01-22,124.21,124.22,119.49,121.38,2599327\n2025-01-23,121.35,122.89,120.37,122.1,1377543\n2025-01-24,121.51,122.75,119.15,119.67,1540688\n2025-01-27,120.17,120.94,118.33,118.36,1790484\n2025-01-28,117.49,117.88,116.63,117.08,1476494\n2025-01-29,118.01,118.33,113.47,114.47,1866212\n2025-01-30,113.42,113.8,112.53,113.1,1565900\n2025-01-31,113.29,114.21,112.83,113.08,1030698\n2025-02-03,112.61,112.97,109.99,111.17,2357907\n2025-02-04,111.59,111.9,110.78,111.13,1690301\n2025-02-05,110.82,110.82,107.95,109.26,3048548\n2025-02-06,109.3,111.31,109.19,110.86,1483754\n2025-02-07,110.22,110.51,108.11,109.55,1550478\n2025-02-10,110.13,110.17,107.79,108.29,3286436\n2025-02-11,108.66,109.02,107.9,108.31,2478167\n2025-02-12,107.8,111.74,107.63,111.65,1893902\n2025-02-13,111.42,115.84,110.99,115.77,2356260\n2025-02-14,116.57,118.1,115.8,117.88,1374495\n2025-02-17,117.79,118.42,116.57,118.41,1589776\n2025-02-18,118.51,124.75,118.05,122.73,4832628\n2025-02-19,123.06,127.42,121.8,126.52,3195341\n2025-02-20,126.52,130.21,125.97,129.4,1773697\n2025-02-21,129.98,130.7,129.24,130.62,2113476\n2025-02-24,131.03,131.35,130.15,131.29,1277828\n2025-02-25,131.19,132.66,130.21,130.65,2043988\n2025-02-26,130.63,131.26,129.86,131.11,2563426\n2025-02-27,130.96,131.43,128.61,128.73,1592864\n2025-02-28,128.48,129.25,125.93,126.92,1756708\n2025-03-03,127.03,127.96,123.76,123.86,2204721\n2025-03-04,123.75,129.47,123.59,127.95,2635107\n2025-03-05,127.33,129.62,125.82,129.19,2290467\n2025-03-06,129.11,132.95,128.35,132.43,2306548\n2025-03-07,132.68,135.17,131.1,133.79,2790916\n2025-03-10,133.5,135.56,133.13,134.44,1716994\n2025-03-11,134.59,134.88,134.14,134.21,1588152\n2025-03-12,134.26,134.49,133.6,134.0,1660604\n2025-03-13,133.74,133.89,130.51,130.92,3197777\n2025-03-14,131.15,131.76,129.46,131.12,1974639\n2025-03-17,130.83,130.9,128.17,128.25,2086604\n2025-03-18,127.72,129.34,127.08,129.03,2182301\n2025-03-19,129.56,130.54,128.22,128.45,2047517\n2025-03-20,128.43,128.84,126.88,126.97,3249214\n2025-03-21,127.45,128.04,125.27,125.39,1881408\n2025-03-24,125.06,125.56,123.64,124.32,1998815\n2025-03-25,124.78,126.69,123.56,125.68,2668699\n2025-03-26,125.04,127.05,124.58,127.04,1910414\n2025-03-27,127.06,127.68,126.01,127.06,2228136\n2025-03-28,127.46,129.38,127.35,128.94,1833422\n2025-03-31,129.4,130.97,129.04,130.89,1881213\n2025-04-01,130.58,132.54,130.56,132.18,4081035\n2025-04-02,132.51,132.83,130.9,132.29,3021095\n2025-04-03,132.23,132.37,131.86,132.23,2147489\n2025-04-04,131.79,133.03,131.68,132.59,2256652\n2025-04-07,131.79,132.71,130.81,131.24,1762757\n2025-04-08,130.57,132.27,129.55,131.83,3932992\n2025-04-09,131.25,132.79,130.53,132.69,3082230\n2025-04-10,133.31,135.76,132.47,134.47,2973227\n2025-04-11,134.42,138.04,134.23,137.17,2893758\n2025-04-14,137.11,138.92,136.54,138.85,2679654\n2025-04-15,138.81,140.02,138.67,139.83,2673033\n2025-04-16,139.89,141.67,138.81,141.5,5627585\n2025-04-17,141.7,142.32,141.3,142.19,1983117\n2025-04-18,142.13,144.28,141.75,144.25,3174923\n2025-04-21,144.06,145.51,143.83,145.31,3235441\n2025-04-22,146.06,147.53,145.66,145.96,5511017\n2025-04-23,146.47,147.18,145.81,145.9,2503029\n2025-04-24,145.72,150.85,145.4,149.31,3018615\n2025-04-25,149.53,152.96,148.79,152.13,4138818\n2025-04-28,151.71,155.33,151.7,155.24,5661047\n2025-04-29,154.97,157.36,154.3,156.94,3756592\n2025-04-30,158.02,158.86,156.31,156.34,3476225\n2025-05-01,156.64,157.32,155.09,155.54,3501803\n2025-05-02,155.56,156.41,154.65,156.21,2596916\n2025-05-05,157.21,158.53,156.09,158.12,3965998\n2025-05-06,157.35,162.29,157.08,161.14,3595766\n2025-05-07,161.29,161.72,159.89,161.31,2076408\n2025-05-08,160.83,160.94,160.59,160.74,3359322\n2025-05-09,161.61,168.14,160.14,166.94,4083481\n2025-05-12,166.73,167.42,165.5,165.68,3269554\n2025-05-13,165.78,170.88,165.15,170.18,3356073\n2025-05-14,170.14,172.2,169.81,171.33,4069480\n2025-05-15,171.57,174.08,168.31,169.21,3098624\n2025-05-16,168.11,168.5,167.48,168.41,4279527\n2025-05-19,169.25,169.5,167.95,169.26,3474995\n2025-05-20,168.92,169.43,164.95,166.05,4702601\n2025-05-21,166.51,171.79,166.44,170.18,3934513\n2025-05-22,170.67,173.58,168.45,169.66,3201274\n2025-05-23,168.98,171.07,167.39,171.03,5018945\n2025-05-26,171.03,175.57,170.79,174.5,4282213\n2025-05-27,175.31,181.47,174.6,178.56,3261513\n2025-05-28,178.42,178.83,177.27,177.35,2704171\n2025-05-29,177.43,178.25,170.21,171.31,3701771\n2025-05-30,170.28,172.41,169.86,171.52,3363702\n2025-06-02,171.54,171.87,169.14,169.86,3502829\n2025-06-03,167.89,168.76,167.79,167.9,3340736\n2025-06-04,168.99,170.7,164.42,166.56,2602653\n2025-06-05,165.94,167.78,165.68,167.05,6211039\n2025-06-06,167.32,167.56,165.98,166.22,3636760\n2025-06-09,167.21,173.26,166.61,172.3,3564555\n2025-06-10,172.35,173.66,171.74,172.39,3065573\n2025-06-11,172.14,174.58,171.59,172.89,2666225\n2025-06-12,172.43,177.3,171.62,177.28,5062387\n2025-06-13,178.97,179.25,178.1,179.0,3517676\n2025-06-16,177.55,179.15,177.04,178.89,3826002\n2025-06-17,177.95,180.51,177.92,178.03,2064861\n2025-06-18,178.9,182.85,177.09,182.67,4779891\n2025-06-19,183.0,186.17,180.35,186.0,3075247\n2025-06-20,184.54,185.75,182.86,183.66,3098263\n2025-06-23,182.85,182.95,175.43,178.2,3256913\n2025-06-24,177.94,180.51,175.78,180.27,3327912\n2025-06-25,180.66,181.97,179.91,180.27,5044024\n2025-06-26,180.11,182.58,171.99,175.09,3510236\n2025-06-27,175.07,176.0,169.35,169.47,5906035\n2025-06-30,167.88,168.61,164.99,167.33,3184070\n2025-07-01,166.85,169.68,165.63,168.73,4269954\n2025-07-02,168.95,171.66,165.18,166.08,5695495\n2025-07-03,167.0,167.58,163.91,164.3,2993975\n2025-07-04,164.84,166.33,159.32,160.8,3318282\n2025-07-07,161.02,163.32,160.07,162.45,2343861\n2025-07-08,163.98,166.63,161.41,166.17,4610147\n2025-07-09,166.19,166.83,160.77,162.69,4089794\n2025-07-10,162.63,164.15,161.66,162.79,2285378\n2025-07-11,163.7,164.74,160.48,162.13,2333546\n2025-07-14,162.96,164.63,160.82,163.12,3691362\n2025-07-15,162.17,162.84,157.91,159.38,5015317\n2025-07-16,158.61,160.68,157.31,160.27,3191516\n2025-07-17,160.81,168.31,160.78,166.3,5822648\n2025-07-18,166.43,169.3,165.79,168.5,3824746\n2025-07-21,168.15,171.65,166.14,169.4,2852530\n2025-07-22,170.46,172.55,169.83,170.63,3670153\n2025-07-23,172.04,173.88,169.32,170.08,2884134\n2025-07-24,170.32,171.52,167.48,168.28,3307024\n2025-07-25,168.29,171.52,167.35,171.26,3637878\n2025-07-28,171.44,171.66,167.21,168.04,4727647\n2025-07-29,167.46,170.04,164.45,169.91,4265762\n2025-07-30,169.31,169.37,166.45,167.74,3305583\n2025-07-31,168.96,171.78,167.15,167.92,1889023\n2025-08-01,167.28,168.05,164.86,166.31,1974978\n2025-08-04,165.48,165.78,159.98,160.5,8272324\n2025-08-05,161.43,163.21,160.64,160.68,3030663\n2025-08-06,160.52,161.3,152.4,154.2,3204273\n2025-08-07,153.38,154.55,149.0,149.67,3749773\n2025-08-08,149.11,149.49,143.9,144.08,2872655\n2025-08-11,145.28,145.39,143.66,144.49,1925382\n2025-08-12,144.24,144.7,141.34,141.4,2396452\n2025-08-13,143.12,144.86,142.56,143.39,3144883\n2025-08-14,143.64,147.12,143.59,146.69,3105831\n2025-08-15,147.01,149.76,146.16,149.05,2482748\n2025-08-18,149.0,149.56,143.8,145.49,4080503\n2025-08-19,145.43,145.59,143.39,143.94,2430046\n2025-08-20,145.12,145.5,142.75,143.13,4854880\n2025-08-21,143.54,145.2,141.49,142.56,2057915\n2025-08-22,142.52,142.91,138.09,138.63,3986370\n2025-08-25,139.03,139.29,135.6,136.12,2041164\n2025-08-26,135.3,137.86,134.31,136.47,2774773\n2025-08-27,135.88,137.55,134.37,136.82,1917415\n2025-08-28,137.5,138.18,132.13,133.22,3599327\n2025-08-29,132.9,134.05,129.15,130.09,3604523\n2025-09-01,129.97,131.0,129.7,130.79,2881074\n2025-09-02,130.93,130.95,127.25,127.37,2902624\n2025-09-03,128.74,129.11,128.42,128.85,2612901\n2025-09-04,128.77,128.95,126.64,127.69,2377550\n2025-09-05,127.27,128.32,125.78,127.97,2643897\n2025-09-08,128.74,132.74,128.23,132.63,3613202\n2025-09-09,132.48,132.96,131.6,132.02,3297224\n2025-09-10,131.52,132.81,131.27,131.85,1759871\n2025-09-11,132.05,136.91,130.94,135.87,4615542\n2025-09-12,135.8,137.28,135.03,137.02,2233925\n2025-09-15,137.11,138.08,135.56,136.45,2251339\n2025-09-16,137.41,137.93,136.84,137.44,1350046\n2025-09-17,137.75,139.37,137.72,138.91,2329970\n2025-09-18,138.55,139.38,135.87,137.92,1624093\n2025-09-19,137.38,138.46,131.78,133.04,2028102\n2025-09-22,133.0,133.01,131.09,131.63,2466334\n2025-09-23,131.93,132.63,131.27,131.65,2940533\n2025-09-24,131.61,132.41,130.57,130.86,1251181\n2025-09-25,131.09,134.27,130.37,133.99,2964646\n2025-09-26,133.83,135.55,133.07,134.87,1327516\n2025-09-29,134.91,136.82,134.35,135.6,1263353\n2025-09-30,135.7,136.18,135.17,135.22,2070590\n2025-10-01,134.46,136.59,134.36,136.46,1562758\n2025-10-02,135.82,135.88,135.59,135.82,2376005\n2025-10-03,135.88,135.91,133.31,135.28,1747143\n2025-10-06,135.71,138.16,135.17,137.84,1626750\n2025-10-07,137.98,141.06,137.02,140.1,1755601\n2025-10-08,141.04,143.6,140.98,143.16,1790138\n2025-10-09,144.24,148.01,144.06,146.63,1383922\n2025-10-10,146.87,151.04,146.44,150.99,2976731\n2025-10-13,150.9,156.63,150.7,156.06,2532815\n2025-10-14,156.23,158.9,155.44,158.71,1626048\n2025-10-15,158.53,158.84,157.01,157.98,1331641\n2025-10-16,157.15,159.31,155.75,158.33,2129252\n2025-10-17,158.02,159.49,157.15,157.48,1478470\n2025-10-20,157.08,157.98,156.16,157.97,1206122\n2025-10-21,157.55,158.66,157.48,158.09,1916675\n2025-10-22,157.32,157.42,157.16,157.36,1213214\n2025-10-23,157.74,161.96,157.72,161.94,2240720\n2025-10-24,161.84,162.89,161.72,162.62,1942694\n2025-10-27,162.9,163.93,160.86,161.24,2390161\n2025-10-28,161.17,163.87,160.93,162.7,1381285\n2025-10-29,161.76,165.85,161.64,165.71,3739586\n2025-10-30,165.35,165.86,162.43,162.68,2736438\n2025-10-31,162.95,163.31,162.42,162.67,1779105\n2025-11-03,162.39,165.04,161.41,164.69,2539524\n2025-11-04,164.89,167.99,164.59,167.94,2719571\n2025-11-05,168.74,169.51,166.26,167.37,2080254\n2025-11-06,166.95,166.97,166.41,166.7,2179872\n2025-11-07,166.38,166.84,165.54,166.02,1239789\n2025-11-10,166.69,167.28,166.5,167.18,2319416\n2025-11-11,167.22,168.13,167.0,167.8,1936254\n2025-11-12,167.96,168.35,167.56,167.66,2193460\n2025-11-13,167.63,168.47,166.08,167.61,1824399\n2025-11-14,167.18,167.6,163.33,163.95,2297537\n2025-11-17,164.4,164.82,161.87,163.03,2141681\n2025-11-18,163.42,166.42,160.47,162.02,1391935\n2025-11-19,162.56,167.44,162.01,167.43,3098491\n2025-11-20,168.31,173.22,168.08,171.49,2195721\n2025-11-21,171.07,171.93,169.04,170.99,1605956\n2025-11-24,171.04,171.76,168.5,170.0,2391916\n2025-11-25,169.91,171.44,169.12,171.06,1408729\n2025-11-26,170.32,173.2,168.57,172.8,2924893\n2025-11-27,171.86,174.6,171.01,173.46,2510676\n2025-11-28,173.19,174.68,172.75,173.56,1295246\n2025-12-01,173.11,175.01,171.88,174.26,2690071\n2025-12-02,173.38,175.68,171.11,174.31,1838781\n2025-12-03,173.48,179.53,172.86,178.9,2580483\n2025-12-04,179.33,184.07,178.41,182.86,1788349\n2025-12-05,183.58,185.3,182.47,183.81,1818443\n2025-12-08,183.55,189.45,182.69,186.64,1945228\n2025-12-09,186.76,189.86,185.48,187.97,1929658\n2025-12-10,187.44,188.53,183.16,183.76,3995688\n2025-12-11,184.79,186.12,183.81,184.54,2572246\n2025-12-12,186.35,186.82,181.89,182.55,2071930\n2025-12-15,182.61,189.42,181.94,187.25,2867767\n2025-12-16,187.59,190.82,186.39,189.83,1936114\n2025-12-17,190.76,191.66,187.3,187.69,2313599\n2025-12-18,187.26,189.37,187.25,188.8,2207089\n2025-12-19,190.18,191.22,188.29,189.11,3705966\n2025-12-22,189.29,192.32,189.1,191.38,2604595\n2025-12-23,191.42,192.98,189.62,189.72,1926210\n2025-12-24,189.28,190.44,187.29,188.57,1709859\n2025-12-25,187.05,189.61,180.15,182.19,4780377\n2025-12-26,181.72,184.43,180.62,183.54,3384098\n2025-12-29,183.77,184.82,182.27,184.23,3508372\n2025-12-30,184.84,185.73,183.31,183.55,2573490\n2025-12-31,183.85,186.92,183.69,184.61,2019241\n2026-01-01,184.82,187.82,184.17,186.92,2586750\n2026-01-02,186.62,189.78,185.03,188.16,1987390\n2026-01-05,187.62,187.99,178.45,179.07,5405505\n2026-01-06,179.68,182.94,177.02,178.27,2960900\n2026-01-07,178.64,179.52,177.08,178.52,2343922\n2026-01-08,179.07,185.91,178.7,184.55,3413510\n2026-01-09,184.01,194.65,183.37,192.19,5769991\n2026-01-12,192.1,193.13,190.93,192.68,2100357\n2026-01-13,192.51,192.81,188.76,189.07,4887041\n2026-01-14,190.32,191.73,178.37,179.41,4247946\n2026-01-15,179.14,180.3,173.91,175.32,2615038\n2026-01-16,174.66,174.96,166.76,168.98,5914799\n2026-01-19,169.3,172.72,167.57,172.06,3737667\n2026-01-20,171.88,174.63,171.4,172.39,2713327\n2026-01-21,170.84,175.37,169.19,172.56,3326722\n2026-01-22,173.25,174.83,172.37,172.93,2282781\n2026-01-23,172.94,174.23,170.96,173.93,2220329\n2026-01-26,173.94,175.36,169.9,170.31,5251795\n2026-01-27,170.34,172.64,169.76,169.99,2567110\n2026-01-28,169.96,172.49,167.73,172.25,4422245\n2026-01-29,173.26,174.07,167.07,169.58,3495727\n2026-01-30,169.81,171.03,166.93,167.84,4914468\n2026-02-02,168.68,170.54,167.14,168.96,2700969\n2026-02-03,169.68,173.36,169.65,171.61,3378280\n2026-02-04,171.05,171.32,168.46,168.46,2883862\n2026-02-05,168.36,168.8,167.32,167.54,2818801\n2026-02-06,166.23,166.73,162.1,162.81,3305901\n2026-02-09,162.3,165.41,160.23,164.46,2553589\n2026-02-10,164.49,165.97,157.78,158.13,9570123\n2026-02-11,157.69,158.81,156.2,156.72,2620685\n2026-02-12,156.01,158.25,152.49,152.72,4002370\n2026-02-13,152.49,152.71,149.08,150.52,5527276\n2026-02-16,150.74,151.89,148.5,150.15,3146797\n2026-02-17,150.2,151.95,144.24,144.47,4486994\n2026-02-18,144.32,146.67,144.29,146.34,3833806\n2026-02-19,147.39,150.64,146.59,150.26,3987993\n2026-02-20,150.82,156.84,150.54,155.8,6545192\n2026-02-23,156.3,159.84,154.53,159.66,5012323\n2026-02-24,159.64,161.05,150.67,151.53,6289648\n2026-02-25,151.3,151.36,148.78,149.37,3843800\n2026-02-26,149.24,150.5,146.3,147.37,5237888\n2026-02-27,148.05,152.1,146.6,150.38,4869804\n2026-03-02,150.17,152.16,148.83,149.67,2852942\n2026-03-03,149.91,151.45,148.69,149.72,2415370\n2026-03-04,149.6,154.87,148.94,154.34,5319302\n2026-03-05,154.76,157.47,154.4,156.16,2594363\n2026-03-06,157.22,161.68,157.07,159.78,3020515\n2026-03-09,160.05,162.21,158.53,158.91,6106222\n2026-03-10,158.64,160.0,154.86,155.48,4318439\n2026-03-11,155.19,156.45,154.33,155.84,3485916\n2026-03-12,155.23,156.53,153.15,156.45,4732217\n2026-03-13,158.15,158.73,155.23,156.9,3172492\n2026-03-16,157.16,157.99,155.45,155.78,7161221\n2026-03-17,155.87,159.21,155.57,158.27,2893183\n2026-03-18,158.0,159.11,157.73,158.8,4411866\n2026-03-19,159.5,162.89,158.51,160.92,2644898\n2026-03-20,160.36,161.17,155.31,155.71,6685463\n2026-03-23,155.65,157.46,149.78,149.91,8600182\n2026-03-24,150.21,157.18,149.94,156.59,4390259\n2026-03-25,157.98,162.98,157.55,162.01,4473579\n2026-03-26,161.5,161.77,160.28,160.79,2556685\n2026-03-27,158.83,162.22,157.86,161.57,6644726\n2026-03-30,162.21,163.43,160.85,161.62,2210572\n2026-03-31,160.99,161.57,160.38,160.76,4388998\n2026-04-01,160.61,161.02,153.99,155.5,3421464\n2026-04-02,155.35,156.23,149.05,149.37,8441846\n2026-04-03,149.59,149.83,146.38,147.24,2618800\n2026-04-06,146.94,148.35,142.14,143.45,3667066\n2026-04-07,143.04,143.88,141.89,142.28,2991832\n2026-04-08,141.85,143.12,141.44,142.84,5244738\n2026-04-09,143.08,144.4,142.25,144.24,2736462\n2026-04-10,145.23,146.38,141.29,143.17,4032064\n2026-04-13,142.7,143.15,140.95,141.87,4058805\n2026-04-14,142.12,143.53,139.8,141.21,2035354\n2026-04-15,141.46,142.43,139.93,140.21,2194562\n2026-04-16,139.71,140.55,139.0,139.57,4202762\n2026-04-17,139.73,140.15,135.91,136.78,3908839\n2026-04-20,135.0,136.53,134.62,136.22,2548698\n2026-04-21,136.52,139.61,135.3,138.95,4162402\n2026-04-22,138.49,138.73,137.47,137.89,2838303\n2026-04-23,138.29,139.93,136.88,137.62,2101090\n2026-04-24,138.11,138.98,136.41,136.48,2109406\n2026-04-27,134.95,135.18,133.25,133.83,6226624\n2026-04-28,133.64,134.76,131.04,131.73,2593665\n2026-04-29,130.99,132.09,130.38,131.28,2682175\n2026-04-30,131.07,133.18,130.18,131.91,3267696\n2026-05-01,132.22,132.79,131.14,131.5,3049958\n2026-05-04,131.65,132.6,131.56,131.97,1840208\n2026-05-05,132.78,134.13,130.19,131.29,2613038\n2026-05-06,131.68,131.74,130.11,130.91,1950269\n2026-05-07,131.39,132.74,129.17,129.69,4501074\n2026-05-08,129.97,130.69,127.39,127.61,4545097\n2026-05-11,127.4,127.98,124.42,125.42,4264321\n2026-05-12,125.77,126.12,124.49,125.24,1771101\n2026-05-13,125.77,126.36,124.78,125.23,2489856\n2026-05-14,125.33,125.74,123.41,124.18,2675836\n2026-05-15,124.38,124.9,123.9,124.45,1632369\n2026-05-18,124.05,125.01,123.95,124.9,2692371\n2026-05-19,124.18,124.19,122.64,122.91,2598846\n2026-05-20,122.54,122.93,121.61,121.61,2017284\n2026-05-21,121.93,122.11,121.07,121.62,2015566\n2026-05-22,121.85,122.53,120.39,120.66,2247236\n2026-05-25,120.58,121.09,117.93,118.76,3822443\n2026-05-26,118.76,120.19,118.66,119.78,2764034\n2026-05-27,119.8,120.25,118.66,118.71,1801402\n2026-05-28,118.29,118.75,114.63,115.03,3385636\n2026-05-29,115.22,115.65,113.92,114.37,2774287\n2026-06-01,114.95,115.18,114.62,114.72,1553755\n2026-06-02,114.76,114.98,113.65,113.73,2085712\n2026-06-03,113.8,114.95,113.79,114.5,2126303\n2026-06-04,114.56,115.43,113.8,115.34,3849661\n2026-06-05,115.75,115.9,113.69,113.76,2874957\n2026-06-08,113.95,117.24,113.92,116.48,2023866\n2026-06-09,115.91,116.42,115.43,116.21,2358312\n2026-06-10,116.4,118.25,115.93,116.04,1320643\n2026-06-11,116.07,117.36,115.9,116.92,1744113\n2026-06-12,117.51,118.84,116.47,118.35,1527088\n2026-06-15,117.36,118.81,117.29,117.46,1538714\n2026-06-16,117.62,119.93,117.42,119.03,2077730\n2026-06-17,118.47,118.79,117.65,117.96,1780714\n2026-06-18,117.75,118.11,116.7,117.1,1554243\n2026-06-19,117.14,118.28,112.84,113.06,2598481\n2026-06-22,112.77,112.81,110.57,110.78,2289046\n2026-06-23,111.4,115.39,110.56,114.94,1864430\n2026-06-24,114.68,116.64,114.17,116.5,2034525\n2026-06-25,115.92,116.22,114.38,114.55,3329940\n2026-06-26,114.29,115.75,113.9,114.94,1992585\n2026-06-29,114.65,116.37,113.19,116.29,1812589\n2026-06-30,117.07,117.31,115.53,115.74,2981441\n2026-07-01,115.96,118.13,115.71,116.62,1264755\n2026-07-02,116.69,117.47,115.66,116.19,2667039\n2026-07-03,116.58,119.95,116.11,119.55,4178680\n2026-07-06,119.94,123.72,119.67,123.49,1859995\n2026-07-07,123.04,125.5,122.56,125.21,1621540\n2026-07-08,125.15,126.58,124.41,125.67,2716259\n2026-07-09,126.98,128.09,126.8,127.85,1350013\n2026-07-10,126.63,126.83,124.15,125.45,2332431\n2026-07-13,125.02,127.69,124.77,126.7,2041724\n2026-07-14,126.96,127.32,126.12,126.89,961875\n2026-07-15,127.19,128.0,124.22,126.31,1759166\n2026-07-16,126.94,127.68,125.65,125.98,1450885\n2026-07-17,126.82,127.58,122.25,123.35,2418729\n2026-07-20,123.95,125.85,121.58,124.67,2928714\n2026-07-21,123.99,124.06,117.29,117.73,2496735\n2026-07-22,117.65,119.44,114.66,115.66,1433942\n2026-07-23,115.42,116.79,111.47,112.54,2552708\n2026-07-24,112.8,113.43,110.36,111.03,1841557\n2026-07-27,110.07,110.87,108.89,109.44,1174067\n2026-07-28,109.29,109.34,105.95,106.53,2236655\n2026-07-29,106.19,108.66,105.61,107.76,1331145\n2026-07-30,107.73,109.74,103.77,104.4,2305885\n2026-07-31,103.95,104.54,101.8,102.48,1687580\n2026-08-03,102.18,102.39,97.43,97.61,2545324\n2026-08-04,97.33,97.51,96.0,96.0,1619094\n2026-08-05,95.71,97.4,90.65,91.2,2258386\n2026-08-06,91.95,92.71,90.94,91.14,1907375\n2026-08-07,90.81,91.44,87.89,88.8,2891077\n2026-08-10,88.38,89.06,86.07,86.54,3502524\n2026-08-11,86.8,87.6,86.54,87.09,1213822\n2026-08-12,87.29,88.73,86.9,88.37,2218633\n2026-08-13,89.02,90.21,88.34,88.51,1341108\n2026-08-14,88.83,90.43,88.2,88.71,1319628\n2026-08-17,88.91,91.4,88.61,91.1,2654629\n2026-08-18,90.88,93.63,89.83,93.37,2055530\n2026-08-19,93.31,93.56,90.16,90.93,2268511\n2026-08-20,91.45,93.91,91.27,93.22,3860411\n2026-08-21,93.35,96.28,92.95,95.43,1732204\n2026-08-24,95.43,100.12,95.3,98.48,3866090\n2026-08-25,98.72,99.33,96.79,98.09,1611863\n2026-08-26,98.08,98.51,96.05,97.56,1371189\n2026-08-27,97.51,97.97,96.49,96.55,2099599\n2026-08-28,96.64,96.67,94.35,95.81,1925897\n2026-08-31,95.85,98.8,95.76,97.84,1761144\n2026-09-01,97.4,97.44,94.45,95.41,4191044\n2026-09-02,95.59,96.9,94.5,94.69,1585533\n2026-09-03,95.02,95.19,93.66,93.93,2295985\n2026-09-04,93.91,94.68,92.18,92.65,4147855\n2026-09-07,92.57,93.09,90.15,90.95,3457051\n2026-09-08,91.17,92.69,90.73,92.09,2465752\n2026-09-09,91.93,92.53,90.1,91.54,2663969\n2026-09-10,91.1,92.33,90.82,91.37,1590021\n2026-09-11,91.05,91.64,89.52,89.62,2510919\n2026-09-14,89.51,89.65,87.89,87.94,3786660\n2026-09-15,87.4,87.54,84.86,85.72,3731619\n2026-09-16,85.97,86.27,84.21,84.75,2629833\n2026-09-17,84.25,84.88,81.14,82.23,3043833\n2026-09-18,81.32,82.16,81.3,81.37,2532485\n2026-09-21,81.25,81.65,78.4,79.56,2655492\n2026-09-22,79.38,80.46,78.66,80.24,1742012\n2026-09-23,80.31,80.6,77.63,78.88,2852422\n2026-09-24,79.17,79.27,78.09,78.83,1776177\n2026-09-25,78.89,80.75,78.78,80.29,2677465\n2026-09-28,80.18,81.61,80.15,81.05,2048337\n2026-09-29,80.25,81.4,80.1,81.07,2370253\n2026-09-30,81.15,81.32,79.61,80.33,1825637\n2026-10-01,79.89,82.18,78.91,81.33,3556790\n2026-10-02,81.22,81.31,79.74,80.11,2641509\n2026-10-05,80.74,81.42,77.36,77.88,3302438\n2026-10-06,77.39,77.91,75.64,76.25,3227212\n2026-10-07,76.5,76.96,75.91,76.31,2517097\n2026-10-08,76.42,78.14,76.34,77.66,2892087\n2026-10-09,77.11,78.38,76.87,77.66,3518500\n2026-10-12,77.5,78.07,75.07,75.26,2891039\n2026-10-13,75.44,77.82,74.81,76.42,6332720\n2026-10-14,76.56,76.8,74.18,74.87,3304182\n2026-10-15,75.01,75.49,72.32,73.48,2649502\n2026-10-16,73.5,73.67,70.11,70.77,5778581\n2026-10-19,71.02,71.17,69.85,70.12,2493511\n2026-10-20,69.84,70.17,68.72,69.38,2016988\n2026-10-21,69.05,69.46,67.42,67.54,4964622\n2026-10-22,67.3,67.48,66.73,66.78,2687324\n2026-10-23,67.07,68.18,66.96,67.92,3139807\n2026-10-26,68.24,68.52,67.99,68.06,2402089\n2026-10-27,67.71,68.26,66.18,66.28,2828508\n2026-10-28,66.2,66.66,65.32,65.73,2514702\n2026-10-29,66.28,67.02,66.06,66.52,2690388\n2026-10-30,66.56,67.25,65.33,65.5,2470948\n2026-11-02,65.23,67.22,65.17,66.79,8074170\n2026-11-03,66.92,67.96,66.26,67.76,3789061\n2026-11-04,67.59,67.74,65.61,65.68,4540967\n2026-11-05,66.17,66.92,66.1,66.7,2553869\n2026-11-06,66.73,67.35,66.29,67.13,3385003\n2026-11-09,67.19,68.02,67.03,67.45,2672612\n2026-11-10,67.39,67.74,66.94,67.19,2758989\n2026-11-11,67.55,68.19,67.35,67.89,2970419\n2026-11-12,67.68,67.87,66.68,67.04,3404231\n2026-11-13,67.39,67.41,66.51,67.0,2757704\n2026-11-16,66.93,67.35,65.9,66.21,4549596\n2026-11-17,66.11,66.71,65.35,65.75,3321514\n2026-11-18,65.76,65.87,63.49,63.83,5328178\n2026-11-19,63.94,64.38,62.99,63.33,3387586\n2026-11-20,63.23,63.8,62.87,63.64,6810511\n2026-11-23,63.64,64.85,63.45,64.79,4958737\n2026-11-24,64.89,65.36,64.8,65.06,3531979\n2026-11-25,65.05,65.14,63.31,63.52,4855732\n2026-11-26,63.51,63.66,62.54,62.92,2402850\n2026-11-27,63.08,64.47,62.88,63.94,3847131\n2026-11-30,64.23,64.5,63.62,64.11,3022396\n2026-12-01,64.21,64.74,64.14,64.45,3444884\n2026-12-02,64.25,65.33,64.01,64.71,2454076\n2026-12-03,65.07,65.32,64.86,65.21,2682984\n2026-12-04,65.41,65.72,64.47,65.04,2719777\n2026-12-07,65.31,65.56,65.3,65.43,2532791\n2026-12-08,65.73,66.85,65.58,66.13,3373488\n2026-12-09,66.06,67.76,65.97,67.57,3661677\n2026-12-10,67.72,68.67,67.72,68.5,3184062\n2026-12-11,68.47,68.49,68.05,68.17,3087743\n2026-12-14,68.3,68.5,68.01,68.07,3686526\n";
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+const state = {
+  rows: [],
+  ticker: 'DEMO-AI',
+  source: 'demo',
+  analysis: null,
+  tab: 'overview',
+  range: 500,
+  priceGeom: null,
+};
+
+const FEATURES = [
+  { key: 'ret1', label: '1 日收益' },
+  { key: 'ret5', label: '5 日收益' },
+  { key: 'ret20', label: '20 日收益' },
+  { key: 'rsi', label: 'RSI(14)' },
+  { key: 'macd', label: 'MACD 柱' },
+  { key: 'ma20', label: '价格 / SMA20' },
+  { key: 'ma60', label: '价格 / SMA60' },
+  { key: 'vol', label: '20 日波动率' },
+  { key: 'volz', label: '成交量 Z 值' },
+  { key: 'atr', label: 'ATR / 价格' },
+  { key: 'dd', label: '60 日回撤' },
+  { key: 'range', label: '日内振幅' },
+];
+
+/* ================= utils ================= */
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+const std = (a) => { if (a.length < 2) return 0; const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); };
+const last = (a) => a[a.length - 1];
+const fmtPrice = (v) => v == null || !isFinite(v) ? '—' : (Math.abs(v) < 1 ? v.toFixed(4) : v.toFixed(2));
+const fmtPct = (v, digits = 2) => v == null || !isFinite(v) ? '—' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(digits)}%`;
+const fmtPctPlain = (v, digits = 1) => v == null || !isFinite(v) ? '—' : `${(v * 100).toFixed(digits)}%`;
+const fmtNum = (v, digits = 2) => v == null || !isFinite(v) ? '—' : Number(v).toFixed(digits);
+const fmtBig = (v) => {
+  if (v == null || !isFinite(v)) return '—';
+  if (v >= 1e8) return (v / 1e8).toFixed(2) + ' 亿';
+  if (v >= 1e4) return (v / 1e4).toFixed(1) + ' 万';
+  return String(Math.round(v));
+};
+const pctClass = (v) => v > 0 ? 'up' : v < 0 ? 'down' : 'neutral';
+
+function setStatus(html) { $('#dataStatus').innerHTML = html; }
+function showAlert(kind, msg) { $('#globalAlert').innerHTML = `<div class="alert ${kind}">${esc(msg)}</div>`; }
+function clearAlert() { $('#globalAlert').innerHTML = ''; }
+
+/* ================= CSV ================= */
+function detectDelimiter(line) {
+  const cands = [',', ';', '\t'];
+  let best = ',', bestN = -1;
+  for (const d of cands) {
+    const n = line.split(d).length - 1;
+    if (n > bestN) { bestN = n; best = d; }
+  }
+  return best;
+}
+
+function splitCSVLine(line, delim) {
+  const out = [];
+  let cur = '', quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else cur += ch;
+    } else {
+      if (ch === '"') quoted = true;
+      else if (ch === delim) { out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+  }
+  out.push(cur);
+  return out.map((s) => s.trim());
+}
+
+function normalizeHeader(s) {
+  const t = String(s || '').replace(/^\uFEFF/, '').trim().toLowerCase()
+    .replace(/\s+/g, '').replace(/[_\-.()（）]/g, '');
+  if (['date', '日期', '时间', '交易日期', 'datetime', 'time', 'tradedate'].includes(t)) return 'date';
+  if (['open', '开盘', '开盘价'].includes(t)) return 'open';
+  if (['high', '最高', '最高价'].includes(t)) return 'high';
+  if (['low', '最低', '最低价'].includes(t)) return 'low';
+  if (['close', '收盘', '收盘价', 'adjclose', '调整收盘', '调整收盘价'].includes(t)) return 'close';
+  if (['volume', 'vol', '成交量'].includes(t)) return 'volume';
+  if (['amount', '成交额', '成交金额'].includes(t)) return 'amount';
+  return '';
+}
+
+function parseNumber(v) {
+  if (v == null || v === '') return NaN;
+  let s = String(v).trim().replace(/,/g, '').replace(/[¥$€£]/g, '').replace(/\s/g, '');
+  if (s === '' || s === '-' || s === '—') return NaN;
+  let mult = 1;
+  if (/亿$/.test(s)) { mult = 1e8; s = s.replace(/亿$/, ''); }
+  else if (/万$/.test(s)) { mult = 1e4; s = s.replace(/万$/, ''); }
+  const n = Number(s);
+  return isFinite(n) ? n * mult : NaN;
+}
+
+function parseDate(v) {
+  if (v == null || v === '') return null;
+  const s = String(v).trim();
+  let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+  if (m) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  m = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+  if (m) return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
+  if (m) return new Date(Date.UTC(+m[3], +m[1] - 1, +m[2]));
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+function isoDate(d) {
+  if (!(d instanceof Date) || isNaN(d.getTime())) return '';
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+}
+
+function parseCSV(text) {
+  text = String(text || '').replace(/^\uFEFF/, '').trim();
+  if (!text) throw new Error('CSV 为空。');
+  const lines = text.split(/\r?\n/).filter((l) => l.trim().length);
+  if (lines.length < 2) throw new Error('至少需要表头 + 1 行数据。');
+  const delim = detectDelimiter(lines[0]);
+  const rawHeaders = splitCSVLine(lines[0], delim);
+  const headers = rawHeaders.map(normalizeHeader);
+  const hasHeader = headers.filter(Boolean).length >= 2 && headers.includes('close');
+  let idx = {};
+  let dataLines = lines;
+  if (hasHeader) {
+    headers.forEach((h, i) => { if (h && idx[h] === undefined) idx[h] = i; });
+    dataLines = lines.slice(1);
+  } else {
+    const n = rawHeaders.length;
+    if (n >= 6) idx = { date: 0, open: 1, high: 2, low: 3, close: 4, volume: 5 };
+    else if (n >= 5) idx = { date: 0, open: 1, high: 2, low: 3, close: 4 };
+    else if (n >= 2) idx = { date: 0, close: 1 };
+    else throw new Error('无法识别列。请使用 date,open,high,low,close,volume。');
+  }
+  if (idx.close == null) throw new Error('缺少收盘价列（close / 收盘 / 收盘价）。');
+  const warnings = [];
+  const map = new Map();
+  for (let li = 0; li < dataLines.length; li++) {
+    const f = splitCSVLine(dataLines[li], delim);
+    const d = parseDate(f[idx.date]);
+    const close = parseNumber(f[idx.close]);
+    if (!d || !isFinite(close) || close <= 0) { warnings.push(`第 ${li + 2} 行日期或收盘价无效，已跳过`); continue; }
+    const open = isFinite(parseNumber(f[idx.open])) ? parseNumber(f[idx.open]) : close;
+    const high = isFinite(parseNumber(f[idx.high])) ? parseNumber(f[idx.high]) : Math.max(open, close);
+    const low = isFinite(parseNumber(f[idx.low])) ? parseNumber(f[idx.low]) : Math.min(open, close);
+    const volume = isFinite(parseNumber(f[idx.volume])) ? parseNumber(f[idx.volume]) : 0;
+    map.set(isoDate(d), { date: isoDate(d), open, high: Math.max(high, open, close), low: Math.min(low, open, close), close, volume });
+  }
+  const rows = Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
+  if (rows.length < 2) throw new Error('有效数据不足 2 行，请检查日期与收盘价格式。');
+  return { rows, warnings };
+}
+
+function mergeRows(oldRows, newRows) {
+  const m = new Map(oldRows.map((r) => [r.date, r]));
+  newRows.forEach((r) => m.set(r.date, r));
+  return Array.from(m.values()).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/* ================= indicators ================= */
+function sma(values, n) {
+  const out = Array(values.length).fill(null);
+  let sum = 0;
+  for (let i = 0; i < values.length; i++) {
+    sum += values[i];
+    if (i >= n) sum -= values[i - n];
+    if (i >= n - 1) out[i] = sum / n;
+  }
+  return out;
+}
+
+function ema(values, n) {
+  const out = Array(values.length).fill(null);
+  const k = 2 / (n + 1);
+  let prev = null;
+  for (let i = 0; i < values.length; i++) {
+    const v = values[i];
+    if (v == null || !isFinite(v)) { out[i] = prev; continue; }
+    prev = prev == null ? v : v * k + prev * (1 - k);
+    out[i] = prev;
+  }
+  return out;
+}
+
+function rollingStd(values, n) {
+  const out = Array(values.length).fill(null);
+  for (let i = n - 1; i < values.length; i++) {
+    const win = values.slice(i - n + 1, i + 1).filter((v) => v != null && isFinite(v));
+    if (win.length === n) out[i] = std(win);
+  }
+  return out;
+}
+
+function rollingMax(values, n) {
+  const out = Array(values.length).fill(null);
+  for (let i = n - 1; i < values.length; i++) out[i] = Math.max(...values.slice(i - n + 1, i + 1));
+  return out;
+}
+
+function rollingMin(values, n) {
+  const out = Array(values.length).fill(null);
+  for (let i = n - 1; i < values.length; i++) out[i] = Math.min(...values.slice(i - n + 1, i + 1));
+  return out;
+}
+
+function rsi(values, n = 14) {
+  const out = Array(values.length).fill(null);
+  if (values.length <= n) return out;
+  let gain = 0, loss = 0;
+  for (let i = 1; i <= n; i++) {
+    const d = values[i] - values[i - 1];
+    if (d >= 0) gain += d; else loss -= d;
+  }
+  let ag = gain / n, al = loss / n;
+  out[n] = al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+  for (let i = n + 1; i < values.length; i++) {
+    const d = values[i] - values[i - 1];
+    const g = d > 0 ? d : 0, l = d < 0 ? -d : 0;
+    ag = (ag * (n - 1) + g) / n;
+    al = (al * (n - 1) + l) / n;
+    out[i] = al === 0 ? 100 : 100 - 100 / (1 + ag / al);
+  }
+  return out;
+}
+
+function atr(highs, lows, closes, n = 14) {
+  const tr = closes.map((c, i) => i === 0 ? highs[i] - lows[i] : Math.max(highs[i] - lows[i], Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1])));
+  const out = Array(closes.length).fill(null);
+  let sum = 0;
+  for (let i = 0; i < tr.length; i++) {
+    sum += tr[i];
+    if (i >= n) sum -= tr[i - n];
+    if (i >= n - 1) out[i] = sum / n;
+  }
+  return out;
+}
+
+function computeIndicators(rows) {
+  const close = rows.map((r) => r.close);
+  const open = rows.map((r) => r.open);
+  const high = rows.map((r) => r.high);
+  const low = rows.map((r) => r.low);
+  const volume = rows.map((r) => r.volume);
+  const ret1 = close.map((c, i) => i ? c / close[i - 1] - 1 : null);
+  const sma20 = sma(close, 20);
+  const sma60 = sma(close, 60);
+  const ema12 = ema(close, 12);
+  const ema26 = ema(close, 26);
+  const macd = close.map((_, i) => (ema12[i] != null && ema26[i] != null) ? ema12[i] - ema26[i] : null);
+  const macdSignal = ema(macd, 9);
+  const macdHist = macd.map((v, i) => (v != null && macdSignal[i] != null) ? v - macdSignal[i] : null);
+  const rsi14 = rsi(close, 14);
+  const bbStd = rollingStd(close, 20);
+  const bbMid = sma20;
+  const bbUp = bbMid.map((v, i) => v != null && bbStd[i] != null ? v + 2 * bbStd[i] : null);
+  const bbLow = bbMid.map((v, i) => v != null && bbStd[i] != null ? v - 2 * bbStd[i] : null);
+  const atr14 = atr(high, low, close, 14);
+  const vol20 = rollingStd(ret1, 20);
+  const vol60 = rollingStd(ret1, 60);
+  const max60 = rollingMax(close, 60);
+  const min60 = rollingMin(close, 60);
+  const max20 = rollingMax(high, 20);
+  const min20 = rollingMin(low, 20);
+  const volumeMean20 = sma(volume, 20);
+  const volumeStd20 = rollingStd(volume, 20);
+  const volZ20 = volume.map((v, i) => volumeMean20[i] != null && volumeStd20[i] > 0 ? (v - volumeMean20[i]) / volumeStd20[i] : null);
+  const ret5 = close.map((c, i) => i >= 5 ? c / close[i - 5] - 1 : null);
+  const ret20 = close.map((c, i) => i >= 20 ? c / close[i - 20] - 1 : null);
+  const drawdown60 = close.map((c, i) => max60[i] ? c / max60[i] - 1 : null);
+  const rangePct = rows.map((r) => (r.high - r.low) / r.close);
+  return { close, open, high, low, volume, ret1, ret5, ret20, sma20, sma60, ema12, ema26, macd, macdSignal, macdHist, rsi14, bbMid, bbUp, bbLow, atr14, vol20, vol60, max60, min60, max20, min20, volZ20, drawdown60, rangePct };
+}
+
+function featureAt(ind, i) {
+  if (i < 60 || i >= ind.close.length) return null;
+  const c = ind.close[i];
+  const f = [
+    ind.ret1[i], ind.ret5[i], ind.ret20[i],
+    ind.rsi14[i] != null ? (ind.rsi14[i] - 50) / 50 : null,
+    ind.macdHist[i] != null ? ind.macdHist[i] / c : null,
+    ind.sma20[i] ? c / ind.sma20[i] - 1 : null,
+    ind.sma60[i] ? c / ind.sma60[i] - 1 : null,
+    ind.vol20[i], ind.volZ20[i],
+    ind.atr14[i] ? ind.atr14[i] / c : null,
+    ind.drawdown60[i], ind.rangePct[i],
+  ];
+  return f.every((v) => v != null && isFinite(v)) ? f : null;
+}
+
+function buildDataset(rows, ind, horizon) {
+  const X = [], y = [], meta = [];
+  for (let i = 60; i < rows.length - horizon; i++) {
+    const f = featureAt(ind, i);
+    if (!f) continue;
+    const fut = rows[i + horizon].close / rows[i].close - 1;
+    X.push(f); y.push(fut > 0 ? 1 : 0);
+    meta.push({ i, date: rows[i].date, close: rows[i].close, futureReturn: fut, futureDate: rows[i + horizon].date });
+  }
+  return { X, y, meta };
+}
+
+function latestFeature(rows, ind) {
+  for (let i = rows.length - 1; i >= 60; i--) {
+    const x = featureAt(ind, i);
+    if (x) return { i, x, date: rows[i].date, close: rows[i].close };
+  }
+  return null;
+}
+
+/* ================= model ================= */
+function fitScaler(X) {
+  const d = X[0].length;
+  const mu = Array(d).fill(0), sd = Array(d).fill(0);
+  for (const row of X) for (let j = 0; j < d; j++) mu[j] += row[j];
+  for (let j = 0; j < d; j++) mu[j] /= X.length;
+  for (const row of X) for (let j = 0; j < d; j++) sd[j] += (row[j] - mu[j]) ** 2;
+  for (let j = 0; j < d; j++) sd[j] = Math.sqrt(sd[j] / Math.max(1, X.length - 1)) || 1e-8;
+  return { mu, sd };
+}
+
+function scaleRow(row, scaler) {
+  return row.map((v, j) => clamp((v - scaler.mu[j]) / scaler.sd[j], -5, 5));
+}
+
+function sigmoid(z) { return 1 / (1 + Math.exp(-clamp(z, -30, 30))); }
+
+function trainLogistic(X, y, opts = {}) {
+  const epochs = opts.epochs || 350;
+  const lr = opts.lr || 0.08;
+  const l2 = opts.l2 || 0.08;
+  const scaler = fitScaler(X);
+  const Z = X.map((r) => scaleRow(r, scaler));
+  const d = Z[0].length;
+  const w = Array(d).fill(0);
+  let b = 0;
+  const pos = y.reduce((a, v) => a + v, 0);
+  const neg = y.length - pos;
+  if (pos === 0 || neg === 0) return { w, b: pos ? 20 : -20, scaler, constant: true };
+  const wp = y.length / (2 * pos), wn = y.length / (2 * neg);
+  for (let e = 0; e < epochs; e++) {
+    const gw = Array(d).fill(0);
+    let gb = 0;
+    for (let i = 0; i < Z.length; i++) {
+      let z = b;
+      for (let j = 0; j < d; j++) z += w[j] * Z[i][j];
+      const p = sigmoid(z);
+      const err = (p - y[i]) * (y[i] ? wp : wn);
+      for (let j = 0; j < d; j++) gw[j] += err * Z[i][j];
+      gb += err;
+    }
+    for (let j = 0; j < d; j++) w[j] -= lr * (gw[j] / Z.length + l2 * w[j]);
+    b -= lr * gb / Z.length;
+  }
+  return { w, b, scaler };
+}
+
+function predictProb(model, x) {
+  if (model.constant) return sigmoid(model.b);
+  const z = scaleRow(x, model.scaler).reduce((s, v, j) => s + v * model.w[j], model.b);
+  return sigmoid(z);
+}
+
+function walkForward(X, y, minTrain, horizon) {
+  const step = Math.max(8, horizon);
+  const preds = [];
+  for (let start = minTrain; start < X.length; start += step) {
+    const trainEnd = start - horizon;
+    if (trainEnd < Math.max(30, Math.floor(minTrain * 0.6))) continue;
+    const model = trainLogistic(X.slice(0, trainEnd), y.slice(0, trainEnd), { epochs: 220 });
+    const end = Math.min(start + step, X.length);
+    for (let i = start; i < end; i++) preds.push({ i, p: predictProb(model, X[i]), actual: y[i] });
+  }
+  return preds;
+}
+
+function aucScore(actual, prob) {
+  const pairs = prob.map((p, i) => ({ p, y: actual[i] })).sort((a, b) => a.p - b.p);
+  let rank = 1, sumRankPos = 0, nPos = 0, nNeg = 0, i = 0;
+  while (i < pairs.length) {
+    let j = i;
+    while (j < pairs.length && pairs[j].p === pairs[i].p) j++;
+    const avgRank = (rank + (rank + (j - i) - 1)) / 2;
+    for (let k = i; k < j; k++) {
+      if (pairs[k].y === 1) { sumRankPos += avgRank; nPos++; } else nNeg++;
+    }
+    rank += j - i; i = j;
+  }
+  if (!nPos || !nNeg) return null;
+  return (sumRankPos - nPos * (nPos + 1) / 2) / (nPos * nNeg);
+}
+
+function evaluate(preds, threshold) {
+  if (!preds.length) return null;
+  const actual = preds.map((p) => p.actual);
+  const prob = preds.map((p) => p.p);
+  let correct = 0, tp = 0, fp = 0, tn = 0, fn = 0, brier = 0;
+  preds.forEach((p) => {
+    const pred = p.p >= 0.5 ? 1 : 0;
+    if (pred === p.actual) correct++;
+    brier += (p.p - p.actual) ** 2;
+    const posPred = p.p >= threshold ? 1 : 0;
+    if (posPred && p.actual) tp++;
+    else if (posPred && !p.actual) fp++;
+    else if (!posPred && p.actual) fn++;
+    else tn++;
+  });
+  const pos = actual.reduce((a, v) => a + v, 0), neg = actual.length - pos;
+  return {
+    n: preds.length,
+    accuracy: correct / preds.length,
+    baseline: Math.max(pos, neg) / preds.length,
+    auc: aucScore(actual, prob),
+    brier: brier / preds.length,
+    precision: tp + fp ? tp / (tp + fp) : null,
+    recall: tp + fn ? tp / (tp + fn) : null,
+    tp, fp, tn, fn,
+    pos, neg,
+  };
+}
+
+function backtest(meta, preds, threshold, cost, horizon) {
+  const selected = [];
+  let lastI = -1e9;
+  for (const p of preds) {
+    if (p.i >= lastI + horizon) { selected.push(p); lastI = p.i; }
+  }
+  if (!selected.length) return null;
+  let eq = 1, bh = 1, prevPos = 0, tradeCount = 0;
+  const equity = [], trades = [];
+  for (const p of selected) {
+    const m = meta[p.i];
+    if (!m) continue;
+    const pos = p.p >= threshold ? 1 : 0;
+    const turn = Math.abs(pos - prevPos);
+    if (turn > 0) tradeCount++;
+    const strat = pos * m.futureReturn - turn * cost;
+    eq *= 1 + strat;
+    bh *= 1 + m.futureReturn;
+    equity.push({ date: m.futureDate, strategy: eq, buyhold: bh, p: p.p, fwd: m.futureReturn, pos });
+    trades.push({ date: m.date, exit: m.futureDate, p: p.p, pos, fwd: m.futureReturn, strat });
+    prevPos = pos;
+  }
+  if (equity.length < 2) return null;
+  const rets = equity.map((e, i) => i ? e.strategy / equity[i - 1].strategy - 1 : e.strategy - 1);
+  const periodsPerYear = 252 / horizon;
+  const years = equity.length / periodsPerYear;
+  const total = eq - 1, bhTotal = bh - 1;
+  const cagr = years > 0 && eq > 0 ? Math.pow(eq, 1 / years) - 1 : null;
+  const sharpe = std(rets) > 0 ? mean(rets) / std(rets) * Math.sqrt(periodsPerYear) : null;
+  let peak = 1, maxDD = 0;
+  for (const e of equity) { peak = Math.max(peak, e.strategy); maxDD = Math.min(maxDD, e.strategy / peak - 1); }
+  const active = trades.filter((t) => t.pos === 1);
+  const wins = active.filter((t) => t.strat > 0).length;
+  return { equity, trades, total, bhTotal, cagr, sharpe, maxDD, winRate: active.length ? wins / active.length : null, exposure: active.length / trades.length, n: trades.length, active: active.length, tradeCount };
+}
+
+/* ================= analysis ================= */
+function trendRegime(ind, i) {
+  const c = ind.close[i], s20 = ind.sma20[i], s60 = ind.sma60[i];
+  const slope = s20 != null && ind.sma20[i - 5] != null ? s20 - ind.sma20[i - 5] : 0;
+  if (c != null && s20 != null && s60 != null && c > s20 && s20 > s60 && slope > 0) return { label: '上升趋势', dir: 1, cls: 'up' };
+  if (c != null && s20 != null && s60 != null && c < s20 && s20 < s60 && slope < 0) return { label: '下降趋势', dir: -1, cls: 'down' };
+  return { label: '震荡 / 转折', dir: 0, cls: 'flat' };
+}
+
+function runAnalysis() {
+  clearAlert();
+  if (state.rows.length < 30) { showAlert('warn', '有效数据不足 30 行，至少需要 30 行才能画图。'); return; }
+  const runBtn = $('#runBtn');
+  runBtn.disabled = true; runBtn.textContent = '计算中…';
+  setTimeout(() => {
+    try {
+      const horizon = clamp(parseInt($('#horizon').value, 10) || 1, 1, 20);
+      const threshold = clamp(parseFloat($('#threshold').value) || 0.55, 0.5, 0.7);
+      const cost = clamp((parseFloat($('#cost').value) || 0) / 100, 0, 0.02);
+      const minTrainInput = parseInt($('#minTrain').value, 10) || 180;
+      const ind = computeIndicators(state.rows);
+      const ds = buildDataset(state.rows, ind, horizon);
+      const minTrain = Math.min(minTrainInput, Math.max(40, Math.floor(ds.X.length * 0.55)));
+      const latest = latestFeature(state.rows, ind);
+      const regime = trendRegime(ind, latest ? latest.i : state.rows.length - 1);
+      let modelReady = false, model = null, wf = [], metrics = null, bt = null, prob = null;
+      if (ds.X.length >= minTrain + 12 && ds.y.includes(0) && ds.y.includes(1) && latest) {
+        wf = walkForward(ds.X, ds.y, minTrain, horizon);
+        model = trainLogistic(ds.X, ds.y, { epochs: 650 });
+        prob = predictProb(model, latest.x);
+        metrics = evaluate(wf, threshold);
+        bt = backtest(ds.meta, wf, threshold, cost, horizon);
+        modelReady = !!metrics;
+      }
+      state.analysis = { ind, ds, latest, regime, model, wf, metrics, bt, prob, modelReady, horizon, threshold, cost, minTrain };
+      renderAll();
+    } catch (e) {
+      console.error(e);
+      showAlert('bad', '分析失败：' + e.message);
+    } finally {
+      runBtn.disabled = false; runBtn.textContent = '运行分析';
+    }
+  }, 30);
+}
+
+/* ================= render ================= */
+function renderAll() {
+  const a = state.analysis;
+  $('#emptyState').classList.add('hidden');
+  $('#analysis').classList.remove('hidden');
+  renderTicker(a);
+  renderKPIs(a);
+  renderTrend(a);
+  renderRisk(a);
+  renderModel(a);
+  renderBacktest(a);
+  renderData(a);
+  drawActive();
+  setStatus(`<b>${esc(state.ticker)}</b> · ${state.rows.length.toLocaleString()} 行 · ${state.rows[0].date} → ${last(state.rows).date} <span class="ok">已加载</span>`);
+}
+
+function renderTicker(a) {
+  const rows = state.rows;
+  const lastRow = last(rows), prev = rows[rows.length - 2];
+  const chg = prev ? lastRow.close / prev.close - 1 : null;
+  $('#tickerName').textContent = state.ticker;
+  $('#tickerBadge').textContent = state.source === 'demo' ? '示例数据 · 合成' : 'CSV 数据';
+  $('#tickerMeta').textContent = `${rows.length.toLocaleString()} 个交易日 · ${rows[0].date} → ${lastRow.date} · 最新 ${lastRow.date}` + (state.source === 'demo' ? ' · 合成演示，不代表真实股票' : '');
+  $('#lastPrice').textContent = fmtPrice(lastRow.close);
+  const chgEl = $('#lastChange');
+  chgEl.textContent = chg == null ? '—' : fmtPct(chg);
+  chgEl.className = 'chg ' + pctClass(chg);
+  const p = a.prob;
+  let label = '仅趋势', cls = 'flat';
+  if (a.modelReady && p != null) {
+    if (p >= a.threshold && a.regime.dir >= 0) { label = '偏多'; cls = 'bull'; }
+    else if (p <= 1 - a.threshold && a.regime.dir <= 0) { label = '偏空'; cls = 'bear'; }
+    else if (p >= a.threshold) { label = '概率偏多'; cls = 'bull'; }
+    else if (p <= 1 - a.threshold) { label = '概率偏空'; cls = 'bear'; }
+    else { label = '中性'; cls = 'flat'; }
+  }
+  $('#signalBadge').className = 'signal ' + cls;
+  $('#signalText').textContent = a.modelReady ? `${label} · ${(p * 100).toFixed(0)}%` : '仅趋势（数据不足）';
+}
+
+function kpi(label, value, sub, cls = '') {
+  return `<div class="kpi"><span>${label}</span><b class="${cls}">${value}</b><small>${sub}</small></div>`;
+}
+
+function renderKPIs(a) {
+  const i = state.rows.length - 1;
+  const ret20 = a.ind.ret20[i];
+  const vol = a.ind.vol20[i] != null ? a.ind.vol20[i] * Math.sqrt(252) : null;
+  const maxDD = maxDrawdown(state.rows.map((r) => r.close));
+  $('#kpis').innerHTML = [
+    kpi('最新收盘', fmtPrice(state.rows[i].close), state.rows[i].date),
+    kpi('20 日收益', fmtPct(ret20), '价格动量', pctClass(ret20)),
+    kpi('20 日年化波动', fmtPctPlain(vol), '日收益标准差 × √252'),
+    kpi('历史最大回撤', fmtPctPlain(maxDD), '收盘价口径', 'down'),
+    kpi('AI 上涨概率', a.modelReady ? (a.prob * 100).toFixed(1) + '%' : '—', a.modelReady ? `未来 ${a.horizon} 日 · 阈值 ${(a.threshold * 100).toFixed(0)}%` : '数据不足'),
+  ].join('');
+}
+
+function maxDrawdown(close) {
+  let peak = close[0], mdd = 0;
+  for (const c of close) { peak = Math.max(peak, c); mdd = Math.min(mdd, c / peak - 1); }
+  return mdd;
+}
+
+function renderTrend(a) {
+  const i = state.rows.length - 1;
+  const ind = a.ind;
+  const r = a.regime;
+  const rsiVal = ind.rsi14[i];
+  const rsiLabel = rsiVal == null ? '—' : `${rsiVal.toFixed(1)} ${rsiVal > 70 ? '（超买区）' : rsiVal < 30 ? '（超卖区）' : ''}`;
+  const macdVal = ind.macdHist[i];
+  const slope = ind.sma20[i] != null && ind.sma20[i - 5] != null ? (ind.sma20[i] / ind.sma20[i - 5] - 1) : null;
+  $('#trendBox').innerHTML = `
+    <div class="trend-badge ${r.cls}"><span>${r.label}</span><span style="opacity:.65">${r.dir === 1 ? '↑' : r.dir === -1 ? '↓' : '→'}</span></div>
+    <div class="kv"><span>收盘 / SMA20</span><b>${fmtPrice(ind.close[i])} / ${fmtPrice(ind.sma20[i])}</b></div>
+    <div class="kv"><span>收盘 / SMA60</span><b>${fmtPrice(ind.close[i])} / ${fmtPrice(ind.sma60[i])}</b></div>
+    <div class="kv"><span>RSI(14)</span><b>${rsiLabel}</b></div>
+    <div class="kv"><span>MACD 柱</span><b class="${macdVal > 0 ? 'up' : macdVal < 0 ? 'down' : ''}">${macdVal == null ? '—' : macdVal.toFixed(3)}</b></div>
+    <div class="kv"><span>20 日 / 60 日收益</span><b>${fmtPct(ind.ret20[i])} / ${fmtPct(ind.close[i] / ind.close[i - 60] - 1)}</b></div>
+    <div class="kv"><span>SMA20 5 日斜率</span><b>${fmtPct(slope)}</b></div>
+    <div class="mini-note">趋势判断是规则化的：价格、SMA20、SMA60 与斜率共同决定，不是 AI 模型的输出。</div>`;
+}
+
+function renderRisk(a) {
+  const i = state.rows.length - 1;
+  const ind = a.ind;
+  const vol = ind.vol20[i] != null ? ind.vol20[i] * Math.sqrt(252) : null;
+  const atrPct = ind.atr14[i] != null ? ind.atr14[i] / ind.close[i] : null;
+  const rets = ind.ret1.filter((v) => v != null).slice(-252).sort((x, y) => x - y);
+  const var95 = rets.length > 20 ? rets[Math.floor(rets.length * 0.05)] : null;
+  const level = vol == null ? '—' : vol < 0.22 ? '低' : vol < 0.38 ? '中' : '高';
+  const levelCls = level === '低' ? 'ok' : level === '中' ? 'warn' : 'bad';
+  $('#riskBox').innerHTML = `
+    <div class="kv"><span>20 日支撑 / 压力</span><b>${fmtPrice(ind.min20[i])} / ${fmtPrice(ind.max20[i])}</b></div>
+    <div class="kv"><span>60 日支撑 / 压力</span><b>${fmtPrice(ind.min60[i])} / ${fmtPrice(ind.max60[i])}</b></div>
+    <div class="kv"><span>ATR(14) / 价格</span><b>${fmtPctPlain(atrPct)}</b></div>
+    <div class="kv"><span>20 日年化波动</span><b>${fmtPctPlain(vol)}</b></div>
+    <div class="kv"><span>历史 VaR 95%（1 日）</span><b>${fmtPct(var95)}</b></div>
+    <div class="kv"><span>风险等级</span><b><span class="badge ${levelCls}">${level}</span></b></div>
+    <div class="mini-note">支撑/压力为最近 20/60 日高低点，不是严格的技术分析画线；VaR 为历史模拟，不覆盖极端事件。</div>`;
+}
+
+function renderModel(a) {
+  const gauge = $('#gauge');
+  const p = a.modelReady ? a.prob : 0.5;
+  drawGauge(gauge, p, a.modelReady);
+  $('#gaugeValue').textContent = a.modelReady ? (p * 100).toFixed(1) + '%' : '—';
+  $('#gaugeLabel').textContent = a.modelReady ? `未来 ${a.horizon} 日上涨概率（阈值 ${(a.threshold * 100).toFixed(0)}%）` : '数据不足，无法训练';
+  $('#gaugeSub').textContent = a.modelReady ? (p >= a.threshold ? '高于做多阈值' : p <= 1 - a.threshold ? '低于做空/空仓阈值' : '中性区间') : '至少需要 120 行以上有效数据';
+
+  const q = $('#modelQuality');
+  if (!a.modelReady) {
+    q.className = 'badge bad'; q.textContent = '数据不足';
+    $('#modelMetrics').innerHTML = '<div class="alert warn" style="grid-column:1/-1">有效样本不足，或标签只有单一类别。增加历史数据后再试。</div>';
+    $('#modelNote').textContent = '模型未训练。';
+    return;
+  }
+  const m = a.metrics;
+  const auc = m.auc;
+  const quality = auc == null ? 'bad' : auc >= 0.60 ? 'good' : auc >= 0.55 ? 'mid' : 'bad';
+  const qLabel = auc == null ? '无法评估' : auc >= 0.60 ? '较好' : auc >= 0.55 ? '一般' : '偏弱';
+  q.className = 'badge ' + (quality === 'good' ? 'ok' : quality === 'mid' ? 'warn' : 'bad');
+  q.textContent = `AUC ${auc == null ? '—' : auc.toFixed(3)} · ${qLabel}`;
+  $('#modelMetrics').innerHTML = `
+    <div class="metric"><span>OOS 准确率</span><b>${(m.accuracy * 100).toFixed(1)}%</b><small>基线 ${(m.baseline * 100).toFixed(1)}%</small></div>
+    <div class="metric"><span>AUC</span><b>${auc == null ? '—' : auc.toFixed(3)}</b><small>0.5=随机，越高越好</small></div>
+    <div class="metric"><span>Brier</span><b>${m.brier.toFixed(3)}</b><small>越低越好</small></div>
+    <div class="metric"><span>样本外预测</span><b>${m.n}</b><small>${m.pos} 涨 / ${m.neg} 跌</small></div>
+    <div class="metric"><span>Precision</span><b>${m.precision == null ? '—' : (m.precision * 100).toFixed(1) + '%'}</b><small>阈值 ${(a.threshold * 100).toFixed(0)}%</small></div>
+    <div class="metric"><span>Recall</span><b>${m.recall == null ? '—' : (m.recall * 100).toFixed(1) + '%'}</b><small>阈值 ${(a.threshold * 100).toFixed(0)}%</small></div>
+    <div class="matrix" style="grid-column:1/-1">
+      <div>TP<b>${m.tp}</b></div><div>FP<b>${m.fp}</b></div><div>FN<b>${m.fn}</b></div>
+      <div>TN<b>${m.tn}</b></div><div>命中率<b>${m.precision == null ? '—' : (m.precision * 100).toFixed(0) + '%'}</b></div><div>覆盖率<b>${m.recall == null ? '—' : (m.recall * 100).toFixed(0) + '%'}</b></div>
+    </div>`;
+  $('#modelNote').innerHTML = `${m.n < 30 ? '<b style="color:#b45309">样本外预测较少（' + m.n + ' 个），结果不稳定。</b> ' : ''}样本外 ${m.n} 个预测；准确率 ${(m.accuracy * 100).toFixed(1)}%，基线 ${(m.baseline * 100).toFixed(1)}%，AUC ${auc == null ? '—' : auc.toFixed(3)}。${auc != null && auc < 0.55 ? '<b style="color:#b42318">模型接近随机，建议只作辅助，不要单独作为交易依据。</b>' : '模型有一定区分度，但仍需结合趋势、风险与基本面。'}`;
+  renderFeatures(a);
+}
+
+function renderFeatures(a) {
+  if (!a.modelReady || !a.latest) { $('#featureBars').innerHTML = '<div class="mini-note">模型未训练，暂无特征贡献。</div>'; return; }
+  const z = scaleRow(a.latest.x, a.model.scaler);
+  const items = a.model.w.map((w, j) => ({ label: FEATURES[j].label, v: w * z[j] })).sort((x, y) => Math.abs(y.v) - Math.abs(x.v)).slice(0, 8);
+  const maxAbs = Math.max(...items.map((x) => Math.abs(x.v)), 1e-6);
+  $('#featureBars').innerHTML = items.map((x) => {
+    const pct = Math.min(50, Math.abs(x.v) / maxAbs * 50);
+    return `<div class="feature-row ${x.v >= 0 ? 'pos' : 'neg'}"><div class="feature-name">${esc(x.label)}</div><div class="feature-track"><div class="feature-fill" style="width:${pct}%"></div></div><div class="feature-val">${x.v >= 0 ? '+' : ''}${x.v.toFixed(3)}</div></div>`;
+  }).join('');
+}
+
+function renderBacktest(a) {
+  const bt = a.bt;
+  if (!bt) {
+    $('#backtestMetrics').innerHTML = '<div class="alert warn" style="grid-column:1/-1">样本外预测不足，无法回测。增加数据或降低最小训练集。</div>';
+    $('#tradesTable').innerHTML = '<tr><td>暂无交易记录</td></tr>';
+    return;
+  }
+  $('#backtestMetrics').innerHTML = [
+    kpi('策略总收益', fmtPct(bt.total), `买入持有 ${fmtPct(bt.bhTotal)}`, pctClass(bt.total)),
+    kpi('年化收益', fmtPct(bt.cagr), `按 ${a.horizon} 日周期年化`, pctClass(bt.cagr)),
+    kpi('Sharpe', fmtNum(bt.sharpe), '无风险利率按 0 处理'),
+    kpi('最大回撤', fmtPctPlain(bt.maxDD), '策略净值', 'down'),
+    kpi('胜率', fmtPctPlain(bt.winRate), `${bt.active} 个持仓周期`),
+    kpi('持仓占比', fmtPctPlain(bt.exposure), `${bt.active} / ${bt.n} 个周期`),
+    kpi('换仓次数', bt.tradeCount, `单边成本 ${(a.cost * 100).toFixed(2)}%`),
+  ].join('');
+  const rows = bt.trades.slice(-40).reverse().map((t) => `<tr><td>${t.date}</td><td>${t.exit}</td><td class="num">${(t.p * 100).toFixed(1)}%</td><td>${t.pos ? '<span class="badge ok">持仓</span>' : '<span class="badge">空仓</span>'}</td><td class="num ${pctClass(t.fwd)}">${fmtPct(t.fwd)}</td><td class="num ${pctClass(t.strat)}">${fmtPct(t.strat)}</td></tr>`).join('');
+  $('#tradesTable').innerHTML = `<thead><tr><th>入场</th><th>出场</th><th class="num">概率</th><th>仓位</th><th class="num">标的收益</th><th class="num">策略收益</th></tr></thead><tbody>${rows || '<tr><td colspan="6">暂无</td></tr>'}</tbody>`;
+}
+
+function renderData(a) {
+  const rows = state.rows;
+  const missing = rows.filter((r) => [r.open, r.high, r.low, r.close].some((v) => v == null || !isFinite(v))).length;
+  const zeroVol = rows.filter((r) => !r.volume).length;
+  const dup = 0;
+  const qualityOk = missing === 0 && zeroVol < rows.length * 0.05;
+  $('#dataQualityBadge').className = 'badge ' + (qualityOk ? 'ok' : 'warn');
+  $('#dataQualityBadge').textContent = qualityOk ? 'OK' : '注意';
+  $('#dataQuality').innerHTML = `
+    <div class="kv"><span>行数 / 日期范围</span><b>${rows.length} · ${rows[0].date} → ${last(rows).date}</b></div>
+    <div class="kv"><span>缺失 OHLC</span><b>${missing} 行</b></div>
+    <div class="kv"><span>零成交量</span><b>${zeroVol} 行</b></div>
+    <div class="kv"><span>重复日期</span><b>${dup}（解析时已按日期去重）</b></div>
+    <div class="kv"><span>价格区间</span><b>${fmtPrice(Math.min(...rows.map((r) => r.low)))} – ${fmtPrice(Math.max(...rows.map((r) => r.high)))}</b></div>`;
+  const start = Math.max(0, rows.length - 40);
+  const tableRows = rows.slice(start).reverse().map((r, k) => {
+    const i = rows.length - 1 - k;
+    return `<tr><td>${r.date}</td><td class="num">${fmtPrice(r.open)}</td><td class="num">${fmtPrice(r.high)}</td><td class="num">${fmtPrice(r.low)}</td><td class="num">${fmtPrice(r.close)}</td><td class="num">${fmtBig(r.volume)}</td><td class="num">${fmtPct(a.ind.ret1[i])}</td><td class="num">${fmtPrice(a.ind.sma20[i])}</td><td class="num">${a.ind.rsi14[i] == null ? '—' : a.ind.rsi14[i].toFixed(1)}</td></tr>`;
+  }).join('');
+  $('#dataTable').innerHTML = `<thead><tr><th>日期</th><th class="num">开</th><th class="num">高</th><th class="num">低</th><th class="num">收</th><th class="num">量</th><th class="num">日收益</th><th class="num">SMA20</th><th class="num">RSI</th></tr></thead><tbody>${tableRows}</tbody>`;
+}
+
+/* ================= charts ================= */
+function setupCanvas(canvas, height) {
+  const parent = canvas.parentElement;
+  const width = Math.max(320, parent.clientWidth);
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.floor(width * dpr);
+  canvas.height = Math.floor(height * dpr);
+  canvas.style.width = width + 'px';
+  canvas.style.height = height + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  return { ctx, width, height };
+}
+
+function drawPriceChart(crosshair = null) {
+  const a = state.analysis;
+  if (!a || state.tab !== 'overview') return;
+  const canvas = $('#priceChart');
+  if (!canvas || !canvas.parentElement) return;
+  const rowsAll = state.rows;
+  const nVisible = state.range > 0 ? Math.min(state.range, rowsAll.length) : rowsAll.length;
+  const start = rowsAll.length - nVisible;
+  const rows = rowsAll.slice(start);
+  const ind = {
+    open: a.ind.open.slice(start), high: a.ind.high.slice(start), low: a.ind.low.slice(start), close: a.ind.close.slice(start),
+    sma20: a.ind.sma20.slice(start), sma60: a.ind.sma60.slice(start), bbUp: a.ind.bbUp.slice(start), bbLow: a.ind.bbLow.slice(start),
+    volume: a.ind.volume.slice(start),
+  };
+  const { ctx, width, height } = setupCanvas(canvas, 450);
+  const left = 56, right = 16, top = 22, bottom = 78;
+  const priceH = height - top - bottom;
+  const volH = 52;
+  const n = rows.length;
+  if (n < 2) return;
+  const x = (i) => left + i * (width - left - right) / (n - 1);
+  let lo = Infinity, hi = -Infinity;
+  for (let i = 0; i < n; i++) {
+    lo = Math.min(lo, ind.low[i]); hi = Math.max(hi, ind.high[i]);
+    if (ind.bbLow[i] != null) lo = Math.min(lo, ind.bbLow[i]);
+    if (ind.bbUp[i] != null) hi = Math.max(hi, ind.bbUp[i]);
+  }
+  const pad = (hi - lo) * 0.06 || 1;
+  lo -= pad; hi += pad;
+  const y = (v) => top + (hi - v) / (hi - lo) * priceH;
+  const volMax = Math.max(...ind.volume, 1);
+  const vy = (v) => height - bottom + volH - (v / volMax) * volH;
+
+  ctx.font = '10px Inter, sans-serif';
+  ctx.strokeStyle = '#eef1f5'; ctx.lineWidth = 1;
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + (hi - lo) * k / 4;
+    const yy = y(v);
+    ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(width - right, yy); ctx.stroke();
+    ctx.fillStyle = '#98a2b3'; ctx.textAlign = 'right'; ctx.fillText(fmtPrice(v), left - 6, yy + 3);
+  }
+  const tickN = Math.min(6, n);
+  for (let k = 0; k < tickN; k++) {
+    const i = Math.round(k * (n - 1) / Math.max(1, tickN - 1));
+    ctx.fillStyle = '#98a2b3'; ctx.textAlign = 'center'; ctx.fillText(rows[i].date.slice(2), x(i), height - 8);
+  }
+
+  // Bollinger band
+  ctx.beginPath();
+  let started = false;
+  for (let i = 0; i < n; i++) {
+    if (ind.bbUp[i] == null) continue;
+    const xx = x(i), yy = y(ind.bbUp[i]);
+    if (!started) { ctx.moveTo(xx, yy); started = true; } else ctx.lineTo(xx, yy);
+  }
+  for (let i = n - 1; i >= 0; i--) {
+    if (ind.bbLow[i] == null) continue;
+    ctx.lineTo(x(i), y(ind.bbLow[i]));
+  }
+  if (started) { ctx.closePath(); ctx.fillStyle = 'rgba(14,116,144,.055)'; ctx.fill(); }
+
+  // candles
+  const step = (width - left - right) / Math.max(1, n - 1);
+  const cw = Math.max(1, Math.min(8, step * 0.62));
+  for (let i = 0; i < n; i++) {
+    const up = ind.close[i] >= ind.open[i];
+    ctx.strokeStyle = up ? '#d92d20' : '#067647';
+    ctx.fillStyle = up ? '#d92d20' : '#067647';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x(i), y(ind.high[i])); ctx.lineTo(x(i), y(ind.low[i])); ctx.stroke();
+    const yo = y(ind.open[i]), yc = y(ind.close[i]);
+    const topY = Math.min(yo, yc), h = Math.max(1, Math.abs(yo - yc));
+    ctx.fillRect(x(i) - cw / 2, topY, cw, h);
+  }
+
+  const drawLine = (arr, color, w = 1.4, dash = []) => {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = w; ctx.setLineDash(dash);
+    let on = false;
+    for (let i = 0; i < n; i++) {
+      if (arr[i] == null) { on = false; continue; }
+      const xx = x(i), yy = y(arr[i]);
+      if (!on) { ctx.moveTo(xx, yy); on = true; } else ctx.lineTo(xx, yy);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  drawLine(ind.sma20, '#0e7490', 1.6);
+  drawLine(ind.sma60, '#b45309', 1.6);
+
+  // volume
+  ctx.fillStyle = 'rgba(152,162,179,.18)';
+  ctx.fillRect(left, height - bottom + 2, width - left - right, volH);
+  for (let i = 0; i < n; i++) {
+    const up = ind.close[i] >= ind.open[i];
+    ctx.fillStyle = up ? 'rgba(217,45,32,.28)' : 'rgba(6,118,71,.28)';
+    const bh = (ind.volume[i] / volMax) * (volH - 4);
+    ctx.fillRect(x(i) - cw / 2, height - bottom + volH - bh + 2, cw, bh);
+  }
+  ctx.fillStyle = '#98a2b3'; ctx.textAlign = 'left'; ctx.font = '9px Inter, sans-serif';
+  ctx.fillText('成交量', left + 2, height - bottom - 2);
+
+  if (crosshair != null && crosshair >= 0 && crosshair < n) {
+    const xx = x(crosshair);
+    ctx.strokeStyle = 'rgba(11,31,58,.35)'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(xx, top); ctx.lineTo(xx, height - bottom + volH + 2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#0b1f3a'; ctx.beginPath(); ctx.arc(xx, y(ind.close[crosshair]), 3.2, 0, Math.PI * 2); ctx.fill();
+  }
+  state.priceGeom = { start, rows, x, y, left, top, width, height, n };
+}
+
+function drawEquityChart() {
+  const a = state.analysis;
+  if (!a || !a.bt || state.tab !== 'backtest') return;
+  const canvas = $('#equityChart');
+  if (!canvas || !canvas.parentElement) return;
+  const eq = a.bt.equity;
+  const { ctx, width, height } = setupCanvas(canvas, 310);
+  const left = 56, right = 18, top = 18, bottom = 32;
+  const n = eq.length;
+  let lo = Math.min(1, ...eq.map((e) => Math.min(e.strategy, e.buyhold)));
+  let hi = Math.max(1, ...eq.map((e) => Math.max(e.strategy, e.buyhold)));
+  const pad = (hi - lo) * 0.08 || 0.02; lo -= pad; hi += pad;
+  const x = (i) => left + i * (width - left - right) / Math.max(1, n - 1);
+  const y = (v) => top + (hi - v) / (hi - lo) * (height - top - bottom);
+  ctx.font = '10px Inter, sans-serif';
+  for (let k = 0; k <= 4; k++) {
+    const v = lo + (hi - lo) * k / 4, yy = y(v);
+    ctx.strokeStyle = '#eef1f5'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(left, yy); ctx.lineTo(width - right, yy); ctx.stroke();
+    ctx.fillStyle = '#98a2b3'; ctx.textAlign = 'right'; ctx.fillText(v.toFixed(2), left - 6, yy + 3);
+  }
+  const ticks = Math.min(6, n);
+  for (let k = 0; k < ticks; k++) {
+    const i = Math.round(k * (n - 1) / Math.max(1, ticks - 1));
+    ctx.fillStyle = '#98a2b3'; ctx.textAlign = 'center'; ctx.fillText(eq[i].date.slice(2), x(i), height - 8);
+  }
+  const draw = (key, color, w) => {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = w;
+    for (let i = 0; i < n; i++) { const xx = x(i), yy = y(eq[i][key]); i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+    ctx.stroke();
+  };
+  // strategy area
+  ctx.beginPath(); ctx.moveTo(x(0), y(1));
+  for (let i = 0; i < n; i++) ctx.lineTo(x(i), y(eq[i].strategy));
+  ctx.lineTo(x(n - 1), y(1)); ctx.closePath(); ctx.fillStyle = 'rgba(14,116,144,.06)'; ctx.fill();
+  draw('buyhold', '#98a2b3', 1.5);
+  draw('strategy', '#0e7490', 2);
+  ctx.strokeStyle = '#cbd5e1'; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(left, y(1)); ctx.lineTo(width - right, y(1)); ctx.stroke(); ctx.setLineDash([]);
+}
+
+function drawGauge(canvas, p, ready) {
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const w = 280, h = 160;
+  canvas.width = w * dpr; canvas.height = h * dpr;
+  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+  const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  const cx = 140, cy = 130, r = 96;
+  const segs = [[0, .4, '#e4e7ec'], [.4, .6, '#f0b46a'], [.6, 1, '#0e7490']];
+  ctx.lineWidth = 14; ctx.lineCap = 'butt';
+  for (const [a0, a1, col] of segs) {
+    ctx.beginPath(); ctx.strokeStyle = col;
+    ctx.arc(cx, cy, r, Math.PI + Math.PI * a0, Math.PI + Math.PI * a1);
+    ctx.stroke();
+  }
+  ctx.lineWidth = 2; ctx.strokeStyle = '#98a2b3';
+  const ang = Math.PI + Math.PI * clamp(p, 0, 1);
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * (r - 12), cy + Math.sin(ang) * (r - 12)); ctx.stroke();
+  ctx.fillStyle = '#0b1f3a'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#98a2b3'; ctx.font = '10px Inter, sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('0%', 38, 145); ctx.fillText('100%', 242, 145);
+  ctx.fillStyle = ready ? '#0b1f3a' : '#98a2b3';
+}
+
+function drawActive() {
+  if (!state.analysis) return;
+  if (state.tab === 'overview') drawPriceChart();
+  else if (state.tab === 'model') drawGauge($('#gauge'), state.analysis.modelReady ? state.analysis.prob : 0.5, state.analysis.modelReady);
+  else if (state.tab === 'backtest') drawEquityChart();
+}
+
+/* ================= downloads ================= */
+function downloadCSV(name, rows) {
+  const csv = rows.map((r) => r.map((v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+function downloadTemplate() {
+  downloadCSV('stock_template.csv', [
+    ['date', 'open', 'high', 'low', 'close', 'volume'],
+    ['2026-01-02', 100, 102, 99, 101, 1200000],
+    ['2026-01-05', 101, 103, 100, 102, 1300000],
+    ['2026-01-06', 102, 104, 101, 103, 1100000],
+  ]);
+}
+
+function downloadSignals() {
+  const a = state.analysis;
+  if (!a || !a.wf || !a.wf.length) { showAlert('warn', '暂无可导出的样本外信号。'); return; }
+  const rows = [['date', 'close', 'prob_up', 'signal', 'horizon', 'forward_return', 'future_date']];
+  a.wf.forEach((p) => {
+    const m = a.ds.meta[p.i];
+    if (!m) return;
+    rows.push([m.date, m.close.toFixed(4), p.p.toFixed(6), p.p >= a.threshold ? 'LONG' : 'CASH', a.horizon, m.futureReturn.toFixed(6), m.futureDate]);
+  });
+  downloadCSV(`${state.ticker}_signals.csv`, rows);
+}
+
+function downloadData() {
+  const rows = [['date', 'open', 'high', 'low', 'close', 'volume', 'ret1', 'sma20', 'sma60', 'rsi14', 'macd_hist', 'atr14', 'vol20']];
+  state.rows.forEach((r, i) => {
+    const ind = state.analysis.ind;
+    const f = (v) => v == null || !isFinite(v) ? '' : Number(v).toFixed(6);
+    rows.push([r.date, r.open, r.high, r.low, r.close, r.volume, f(ind.ret1[i]), f(ind.sma20[i]), f(ind.sma60[i]), f(ind.rsi14[i]), f(ind.macdHist[i]), f(ind.atr14[i]), f(ind.vol20[i])]);
+  });
+  downloadCSV(`${state.ticker}_clean.csv`, rows);
+}
+
+function downloadReport() {
+  const a = state.analysis;
+  if (!a) return;
+  const rows = [['metric', 'value']];
+  rows.push(['ticker', state.ticker]);
+  rows.push(['rows', state.rows.length]);
+  rows.push(['last_date', last(state.rows).date]);
+  rows.push(['last_close', last(state.rows).close]);
+  rows.push(['horizon', a.horizon]);
+  rows.push(['threshold', a.threshold]);
+  rows.push(['prob_up', a.modelReady ? a.prob : '']);
+  rows.push(['oos_accuracy', a.metrics ? a.metrics.accuracy : '']);
+  rows.push(['oos_auc', a.metrics ? a.metrics.auc : '']);
+  rows.push(['strategy_total', a.bt ? a.bt.total : '']);
+  rows.push(['buyhold_total', a.bt ? a.bt.bhTotal : '']);
+  downloadCSV(`${state.ticker}_summary.csv`, rows);
+}
+
+/* ================= data load ================= */
+function loadParsed(parsed, ticker) {
+  let rows = parsed.rows;
+  if ($('#mergeData').checked && state.rows.length) rows = mergeRows(state.rows, rows);
+  if (rows.length < 30) {
+    showAlert('warn', `有效数据只有 ${rows.length} 行，至少需要 30 行才能画图。当前数据未替换。`);
+    return;
+  }
+  state.rows = rows;
+  state.ticker = (ticker || $('#tickerInput').value.trim() || 'CSV').replace(/\.csv$/i, '');
+  $('#tickerInput').value = state.ticker;
+  if (parsed.warnings && parsed.warnings.length) showAlert('warn', `读取完成，但有 ${parsed.warnings.length} 行被跳过：${parsed.warnings.slice(0, 3).join('；')}`);
+  else clearAlert();
+  runAnalysis();
+}
+
+function loadDemo() {
+  try {
+    const parsed = parseCSV(SAMPLE_CSV);
+    state.source = 'demo';
+    state.ticker = 'DEMO-AI';
+    $('#tickerInput').value = state.ticker;
+    state.rows = parsed.rows;
+    clearAlert();
+    runAnalysis();
+  } catch (e) { showAlert('bad', '示例数据解析失败：' + e.message); }
+}
+
+function readFile(file) {
+  if (!file) return;
+  if (file.size > 20 * 1024 * 1024) { showAlert('warn', '文件超过 20MB，建议先裁剪。'); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = parseCSV(reader.result);
+      state.source = 'file';
+      loadParsed(parsed, file.name.replace(/\.[^.]+$/, ''));
+    } catch (e) { showAlert('bad', 'CSV 解析失败：' + e.message); }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+/* ================= events ================= */
+function bindUI() {
+  const tabs = $('#sourceTabs');
+  tabs.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-source]'); if (!b) return;
+    tabs.querySelectorAll('button').forEach((x) => x.classList.toggle('active', x === b));
+    const src = b.dataset.source;
+    ['upload', 'paste', 'demo'].forEach((k) => $('#panel' + k[0].toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== src));
+  });
+
+  $('#pickFile').addEventListener('click', () => $('#fileInput').click());
+  $('#fileInput').addEventListener('change', (e) => { readFile(e.target.files[0]); e.target.value = ''; });
+  const dz = $('#dropzone');
+  ['dragenter', 'dragover'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drag'); }));
+  dz.addEventListener('drop', (e) => readFile(e.dataTransfer.files[0]));
+
+  $('#loadPaste').addEventListener('click', () => {
+    try {
+      const text = $('#pasteInput').value.trim();
+      if (!text) throw new Error('请先粘贴 CSV 文本。');
+      const parsed = parseCSV(text);
+      state.source = 'paste';
+      loadParsed(parsed, $('#tickerInput').value.trim() || 'PASTE');
+    } catch (e) { showAlert('bad', e.message); }
+  });
+  $('#loadDemo').addEventListener('click', loadDemo);
+  $('#emptyDemo').addEventListener('click', loadDemo);
+  $('#runBtn').addEventListener('click', runAnalysis);
+  $('#downloadTemplate').addEventListener('click', downloadTemplate);
+  $('#downloadSignals').addEventListener('click', downloadSignals);
+  $('#downloadData').addEventListener('click', downloadData);
+  $('#downloadReport').addEventListener('click', downloadReport);
+  $('#threshold').addEventListener('input', (e) => { $('#thresholdVal').textContent = Math.round(e.target.value * 100) + '%'; });
+
+  $('#tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]'); if (!b) return;
+    state.tab = b.dataset.tab;
+    $$('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+    ['overview', 'model', 'backtest', 'data'].forEach((k) => $('#tab-' + k).classList.toggle('hidden', k !== state.tab));
+    drawActive();
+  });
+
+  $('#rangeSelect').addEventListener('change', (e) => { state.range = parseInt(e.target.value, 10); drawPriceChart(); });
+
+  const canvas = $('#priceChart');
+  const wrap = canvas.parentElement;
+  canvas.addEventListener('mousemove', (e) => {
+    const g = state.priceGeom; if (!g) return;
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const idx = Math.round((mx - g.left) / ((g.width - g.left - 16) / Math.max(1, g.n - 1)));
+    if (idx < 0 || idx >= g.n) return;
+    drawPriceChart(idx);
+    const r = g.rows[idx];
+    const i = g.start + idx;
+    const a = state.analysis;
+    const tip = $('#priceTooltip');
+    tip.innerHTML = `<b>${r.date}</b><br>开 ${fmtPrice(r.open)} · 高 ${fmtPrice(r.high)} · 低 ${fmtPrice(r.low)}<br>收 <b>${fmtPrice(r.close)}</b> · 量 ${fmtBig(r.volume)}<br>日收益 <span class="${pctClass(a.ind.ret1[i])}">${fmtPct(a.ind.ret1[i])}</span> · RSI ${a.ind.rsi14[i] == null ? '—' : a.ind.rsi14[i].toFixed(1)}`;
+    const px = Math.min(g.width - 150, Math.max(8, g.x(idx) + 14));
+    const py = Math.max(8, Math.min(g.height - 120, g.y(r.close) - 40));
+    tip.style.left = px + 'px'; tip.style.top = py + 'px'; tip.classList.add('on');
+  });
+  canvas.addEventListener('mouseleave', () => { $('#priceTooltip').classList.remove('on'); drawPriceChart(); });
+
+  let resizeTimer = null;
+  window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(drawActive, 120); });
+}
+
+/* ================= init ================= */
+document.addEventListener('DOMContentLoaded', () => {
+  bindUI();
+  // Auto-load the demo so the first screen shows the full workflow; user data replaces it.
+  loadDemo();
+});
+</script>
+</body>
+</html>
