@@ -140,15 +140,21 @@ def build_universe_file():
 # ----------------------------------------------------------------------------
 # Market data
 # ----------------------------------------------------------------------------
+def is_bj(code):
+    return code.startswith(('4', '8', '92'))
+
+
 def secid(code):
+    if is_bj(code):
+        return '0.' + code
     return ('1.' if code[0] in '69' else '0.') + code
 
 
 def tx_symbol(code):
+    if is_bj(code):
+        return 'bj' + code
     if code[0] in '69':
         return 'sh' + code
-    if code[0] in '489':
-        return 'bj' + code
     return 'sz' + code
 
 
@@ -692,7 +698,20 @@ def main():
                 failed += 1
             if done % 200 == 0 or done == len(codes):
                 log(f'  {done}/{len(codes)} done · ok={len(results)} failed={failed} · {time.time() - t0:.0f}s')
+                # Checkpoint every 400 stocks so an interrupted run can be resumed with --resume.
+                if done % 400 == 0 or done == len(codes):
+                    try:
+                        write_payload(args.out, results, all_codes, args, hurdle)
+                    except Exception as we:
+                        log(f'  warn: checkpoint write failed: {we}')
 
+    payload = write_payload(args.out, results, all_codes, args, hurdle)
+    log(f'wrote {args.out}: covered={payload["covered"]}/{len(all_codes)} '
+        f'(this run scanned {len(codes)}) failed={failed} tradeDate={payload["tradeDate"]} '
+        f'aucMedian={payload["aucMedian"]} in {time.time() - t0:.0f}s')
+
+
+def write_payload(path, results, all_codes, args, hurdle):
     aucs = [v['auc'] for v in results.values() if v.get('auc') is not None]
     auc_med = round(float(np.median(aucs)), 4) if aucs else None
     latest_dates = [v['date'] for v in results.values() if v.get('date')]
@@ -710,10 +729,12 @@ def main():
         'top': [k for k, _ in top],
         'stocks': results,
     }
-    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    with open(args.out, 'w', encoding='utf-8') as f:
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
         json.dump(payload, f, ensure_ascii=False, separators=(',', ':'))
-    log(f'wrote {args.out}: covered={len(results)}/{len(codes)} failed={failed} tradeDate={trade_date} aucMedian={auc_med} in {time.time() - t0:.0f}s')
+    os.replace(tmp, path)
+    return payload
 
 
 if __name__ == '__main__':

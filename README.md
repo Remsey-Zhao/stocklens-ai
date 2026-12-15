@@ -32,7 +32,7 @@
 | 全盘快照 | `push2.eastmoney.com/api/qt/clist/get`（分页 100，共约 60 页） | **腾讯行情** `qt.gtimg.cn/q=...`（按 `data/universe.json` 批量 200 只/次）+ `data/universe.json`；再兜底新浪 |
 | 指数 / 批量报价 | `push2.eastmoney.com/api/qt/ulist.np/get` | 腾讯 `qt.gtimg.cn` |
 | 个股实时报价 | `push2.eastmoney.com/api/qt/stock/get` | 腾讯 `qt.gtimg.cn`（GBK 解码） |
-| 日 K 线（前复权） | `push2his.eastmoney.com/api/qt/stock/kline/get?klt=101&fqt=1` | 腾讯 `proxy.finance.qq.com/ifzqgtimg/appstock/app/fqkline/get`（约 641 根，备用 `web.ifzq.gtimg.cn` 同路径） |
+| 日 K 线（前复权） | `push2his.eastmoney.com/api/qt/stock/kline/get?klt=101&fqt=1` | 腾讯 `proxy.finance.qq.com/ifzqgtimg/appstock/app/fqkline/get`（约 641 根，备用 `web.ifzq.gtimg.cn`）；北交所等再兜底新浪 `quotes.sina.cn/.../getKLineData`（JSONP，约 800 根） |
 | 分时（1 分钟） | `push2.eastmoney.com/api/qt/stock/trends2/get` | 腾讯 `proxy.finance.qq.com/ifzqgtimg/appstock/app/minute/query` |
 | 涨停 / 跌停池 | `push2ex.eastmoney.com/getTopicZTPool` / `getTopicDTPool` | 广度中用涨跌停规则近似计算 |
 | 行业板块 | `push2.eastmoney.com/api/qt/clist/get?fs=m:90+t:2` | 备用源无行业板块（接口恢复后自动显示） |
@@ -64,6 +64,7 @@ python scripts/daily_scan.py --limit 30           # 小样本冒烟测试
 - Walk-forward（滚动窗口 620、purge h 日、无类别加权）得到 OOS AUC，最后训练模型给出最新 P(5 日上涨)；
 - 综合趋势评分（0–100）= 30% 多周期趋势 + 40% 模型概率 + 30% 相对强弱（低 AUC 会向 50 收缩）；
 - 输出 `data/screener.json`：`{generatedAt, tradeDate, horizon, hurdle, universe, covered, aucMedian, top, stocks:{code:{score, up, auc, oos, regime, daily, weekly, monthly, rs20, rs60, close, date}}}`。
+- 仓库内已带一份全盘结果：`covered 5,493 / 5,582`（其余 89 只为 2026 年新上市、历史不足 150 个交易日，按规则不输出模型值）；每 400 只落盘一次检查点，中断后用 `--resume` 续跑。
 
 ## 模型口径与边界
 

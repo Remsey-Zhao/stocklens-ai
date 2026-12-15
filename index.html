@@ -1493,7 +1493,7 @@ function renderTicker(a) {
   $('#tickerName').textContent = state.ticker;
   if (state.source === 'demo') $('#tickerBadge').textContent = '示例数据 · 合成';
   else if (state.source === 'live') $('#tickerBadge').textContent = live ? '实时 · Twelve Data' : '历史数据';
-  else if (state.source === 'ashare') $('#tickerBadge').textContent = live ? ('A股实时 · ' + (state.live.provider === 'tencent' ? '腾讯备用源' : '东方财富')) : 'A股 · 日线';
+  else if (state.source === 'ashare') $('#tickerBadge').textContent = live ? ('A股实时 · ' + (state.live.provider === 'tencent' ? '腾讯备用源' : state.live.provider === 'sina' ? '新浪备用源' : '东方财富')) : 'A股 · 日线';
   else $('#tickerBadge').textContent = 'CSV 数据';
   $('#tickerMeta').textContent = `${rows.length.toLocaleString()} 根日线 · ${rows[0].date} → ${lastRow.date}` + (live ? ` · ${liveTimeLabel(live)}` : '') + (state.source === 'ashare' ? ' · 前复权' : '') + (state.source === 'demo' ? ' · 合成演示，不代表真实股票' : '');
   $('#lastPrice').textContent = fmtPrice(live ? live.close : lastRow.close);
@@ -2511,6 +2511,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return m ? m[0] : '';
   }
   function secidOf(code) {
+    if (/^(4|8|92)/.test(code)) return '0.' + code;
     if (/^[69]/.test(code)) return '1.' + code;
     return '0.' + code;
   }
@@ -3251,9 +3252,50 @@ document.addEventListener('DOMContentLoaded', () => {
     try { const q = await emQuote(secid); q.source = 'eastmoney'; return q; }
     catch (e) { const q = await txQuote(secid); q.source = 'tencent'; return q; }
   }
+  let sinaJsonpSeq = 0;
+  function sinaKlineJsonp(code, count) {
+    // JSONP fallback (Sina kline endpoint has no CORS headers; a <script> tag bypasses that).
+    return new Promise((resolve, reject) => {
+      const sym = txSymbolOfSecid(secidOf(code));
+      const cb = '__SL_sina_k_' + (++sinaJsonpSeq) + '_' + Math.floor(Math.random() * 1e6);
+      const script = document.createElement('script');
+      const timer = setTimeout(() => { cleanup(); reject(new Error('新浪 K 线超时')); }, 12000);
+      function cleanup() { clearTimeout(timer); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (script.parentNode) script.parentNode.removeChild(script); }
+      window[cb] = (data) => {
+        cleanup();
+        if (!Array.isArray(data) || data.length < 2) { reject(new Error('新浪 K 线无数据')); return; }
+        resolve(data);
+      };
+      script.onerror = () => { cleanup(); reject(new Error('新浪 K 线加载失败')); };
+      script.src = `https://quotes.sina.cn/cn/api/jsonp_v2.php/${cb}/CN_MarketDataService.getKLineData?symbol=${sym}&scale=240&ma=no&datalen=${count || 800}`;
+      document.head.appendChild(script);
+    });
+  }
+  async function sinaKline(secid) {
+    const code = String(secid).split('.')[1] || String(secid);
+    const arr = await sinaKlineJsonp(code, 800);
+    const rows = arr.map((x) => {
+      const r = {
+        date: String(x.day).slice(0, 10), open: Number(x.open), close: Number(x.close),
+        high: Number(x.high), low: Number(x.low), volume: (Number(x.volume) || 0) / 100,
+      };
+      r.high = Math.max(r.high, r.open, r.close); r.low = Math.min(r.low, r.open, r.close);
+      return r;
+    }).filter((r) => r.date && isFinite(r.close) && r.close > 0).sort((a, b) => a.date.localeCompare(b.date));
+    if (rows.length < 30) throw new Error('新浪 K 线数据不足');
+    return rows;
+  }
   async function fetchKlineSmart(secid) {
-    try { return { rows: await emKline(secid, 101, 1, 0, 20500101), source: 'eastmoney' }; }
-    catch (e) { return { rows: await txKline(secid, 640), source: 'tencent' }; }
+    try {
+      const rows = await emKline(secid, 101, 1, 0, 20500101);
+      if (rows && rows.length >= 30) return { rows, source: 'eastmoney' };
+    } catch (e) { /* fallback to Tencent */ }
+    try {
+      const rows = await txKline(secid, 640);
+      if (rows && rows.length >= 30) return { rows, source: 'tencent' };
+    } catch (e) { /* fallback to Sina JSONP */ }
+    const rows = await sinaKline(secid);
+    return { rows, source: 'sina' };
   }
   async function fetchTrendsSmart(secid) {
     try { const t = await emTrends(secid); if (t) return t; } catch (e) { /* fallback */ }
@@ -3642,7 +3684,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const ti = document.getElementById('tickerInput'); if (ti) ti.value = state.ticker;
       activateSource('ashare');
       patchLiveRow(quote, trends, marketStatus().open);
-      const srcTxt = (quote.source === 'tencent' || klineSource === 'tencent') ? ' · 已启用腾讯备用源' : '';
+      const srcName = (s) => s === 'eastmoney' ? '东方财富' : s === 'tencent' ? '腾讯备用源' : s === 'sina' ? '新浪备用源' : s;
+      const srcTxt = (quote.source !== 'eastmoney' || klineSource !== 'eastmoney') ? ` · 数据源：行情 ${srcName(quote.source)} / 日线 ${srcName(klineSource)}` : '';
       setAshareStatus(`已加载 <b>${esc(quote.name || code)} ${code}</b> · ${rows.length} 根日线（前复权）· 现价 ${fmtPrice(quote.price)}（${fmtSignedPct(quote.pct)}）${srcTxt}`);
       clearAlert();
       // make sure the overview tab is active
