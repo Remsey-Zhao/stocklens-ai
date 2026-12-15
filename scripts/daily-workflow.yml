@@ -1,0 +1,58 @@
+name: Daily A-share scan
+
+on:
+  schedule:
+    # 07:20 UTC = 15:20 Beijing time (Mon-Fri). A-share closes at 15:00 CST; final EOD data is usually ready by 15:15.
+    - cron: '20 7 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-ashare-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install numpy
+
+      - name: Scan A-share market (universe + trend score + calibrated 5-day probability)
+        run: python scripts/daily_scan.py --workers 8 --horizon 5 --cost 0.0008 --out data/screener.json --universe data/universe.json
+
+      - name: Archive daily summary
+        run: |
+          mkdir -p data/history
+          python - <<'PY'
+          import json
+          d = json.load(open('data/screener.json', encoding='utf-8'))
+          day = (d.get('tradeDate') or 'unknown').replace('-', '')
+          keys = ('generatedAt', 'tradeDate', 'horizon', 'hurdle', 'universe', 'covered', 'aucMedian', 'top')
+          summary = {k: d.get(k) for k in keys}
+          summary['topDetail'] = {c: d.get('stocks', {}).get(c) for c in (d.get('top') or [])[:15]}
+          json.dump(summary, open(f'data/history/{day}.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+          PY
+
+      - name: Commit updated data
+        run: |
+          git config user.name "stocklens-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/universe.json data/screener.json data/history
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+          else
+            git commit -m "chore(data): daily A-share scan $(TZ=Asia/Shanghai date +%F)"
+            git push
+          fi
