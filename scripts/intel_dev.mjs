@@ -19,7 +19,8 @@ process.env.INTEL_ADMIN_USER = process.env.INTEL_ADMIN_USER || 'admin';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const PORT = Number(process.env.PORT || 8899);
-const handler = (await import('../netlify/functions/api.mjs')).default;
+const { handleRoute } = await import('../netlify/lib/intel-api.mjs');
+const API_ROUTES = { login: 'login', logout: 'logout', me: 'me', password: 'password', users: 'users', intel: 'intel' };
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -49,7 +50,10 @@ const server = http.createServer(async (req, res) => {
       const init = { method: req.method, headers };
       if (req.method !== 'GET' && req.method !== 'HEAD' && body) init.body = body;
       const request = new Request(url.toString(), init);
-      const resp = await handler(request);
+      const route = API_ROUTES[url.pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '')];
+      const resp = route
+        ? await handleRoute(route, request)
+        : new Response(JSON.stringify({ error: '接口不存在' }), { status: 404, headers: { 'content-type': 'application/json; charset=utf-8' } });
       res.writeHead(resp.status, Object.fromEntries(resp.headers.entries()));
       res.end(Buffer.from(await resp.arrayBuffer()));
       return;

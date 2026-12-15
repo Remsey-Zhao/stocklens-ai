@@ -1,4 +1,6 @@
-// StockLens AI · 内部情报 API（Netlify Functions v2 + Netlify Blobs）
+// StockLens AI · 内部情报 API 核心逻辑（Netlify Functions v2 + Netlify Blobs）
+// 每个 /api/* 端点是一个独立的 Netlify Function 文件（精确 config.path），
+// 由文件把 route 名称传进来，不依赖 req.url 的 pathname（规避平台内部重写差异）。
 // 仅内部登录用户可读写；数据保存在 Netlify Blobs（服务端），不写入 Git 仓库。
 //
 // 环境变量：
@@ -104,11 +106,18 @@ function sameOrigin(req, url) {
   if (!origin) return true; // non-browser / same-origin GET
   try {
     const o = new URL(origin);
-    const host = req.headers.get('x-forwarded-host') || req.headers.get('host') || url.host;
-    return o.host === host || o.host === url.host;
+    const host = (req.headers.get('x-forwarded-host') || req.headers.get('host') || '').split(',')[0].trim();
+    if (host && o.host === host) return true;
+    return o.host === url.host;
   } catch {
     return false;
   }
+}
+
+function isHttps(req, url) {
+  const xf = (req.headers.get('x-forwarded-proto') || '').split(',')[0].trim().toLowerCase();
+  if (xf) return xf === 'https';
+  return url.protocol === 'https:';
 }
 
 /* ---------------- auth ---------------- */
@@ -148,8 +157,8 @@ async function signSession(user) {
   return payload + '.' + sig;
 }
 
-function cookieHeader(token, url, clear = false) {
-  const secure = url.protocol === 'https:' ? '; Secure' : '';
+function cookieHeader(token, https, clear = false) {
+  const secure = https ? '; Secure' : '';
   if (clear) return `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
   return `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(SESSION_MS / 1000)}${secure}`;
 }
@@ -257,16 +266,18 @@ async function listIntel(req, url) {
 }
 
 /* ---------------- routes ---------------- */
-async function handle(req, url) {
-  const path = url.pathname.replace(/\/+$/, '') || '/api';
+async function handle(route, req) {
   const method = req.method.toUpperCase();
+  let url;
+  try { url = new URL(req.url, 'https://placeholder.invalid'); } catch { url = new URL('https://placeholder.invalid/'); }
+  const https = isHttps(req, url);
 
   if (method !== 'GET' && method !== 'HEAD' && !sameOrigin(req, url)) {
     return json({ error: '来源校验失败' }, 403);
   }
 
   /* ---- public auth endpoints ---- */
-  if (path === '/api/login' && method === 'POST') {
+  if (route === 'login' && method === 'POST') {
     const boot = await ensureBootstrap();
     if (!boot.ok) return json({ error: boot.error, needsSetup: true }, 503);
     const body = await readBody(req);
@@ -284,14 +295,14 @@ async function handle(req, url) {
     }
     rl.delete(key);
     const token = await signSession(user);
-    return json({ user: publicUser(user) }, 200, { 'set-cookie': cookieHeader(token, url) });
+    return json({ user: publicUser(user) }, 200, { 'set-cookie': cookieHeader(token, https) });
   }
 
-  if (path === '/api/logout' && method === 'POST') {
-    return json({ ok: true }, 200, { 'set-cookie': cookieHeader('', url, true) });
+  if (route === 'logout' && method === 'POST') {
+    return json({ ok: true }, 200, { 'set-cookie': cookieHeader('', https, true) });
   }
 
-  if (path === '/api/me' && method === 'GET') {
+  if (route === 'me' && method === 'GET') {
     const user = await currentUser(req);
     if (!user) return json({ user: null }, 200);
     const boot = await ensureBootstrap();
@@ -303,7 +314,7 @@ async function handle(req, url) {
   const user = await currentUser(req);
   if (!user) return json({ error: '未登录或登录已过期' }, 401);
 
-  if (path === '/api/password' && method === 'POST') {
+  if (route === 'password' && method === 'POST') {
     const body = await readBody(req);
     const oldPw = String(body.oldPassword || '');
     const newPw = String(body.newPassword || '');
@@ -318,7 +329,7 @@ async function handle(req, url) {
   }
 
   /* ---- users (admin) ---- */
-  if (path === '/api/users') {
+  if (route === 'users') {
     if (user.role !== 'admin') return json({ error: '仅管理员可管理账号' }, 403);
     const users = await getStore('users');
     if (method === 'GET') {
@@ -347,7 +358,8 @@ async function handle(req, url) {
       return json({ user: publicUser(rec) }, 201);
     }
     if (method === 'DELETE') {
-      const username = str(url.searchParams.get('username') || '', 40).toLowerCase();
+      let username = str(url.searchParams.get('username') || '', 40).toLowerCase();
+      if (!username) { try { const b = await readBody(req); username = str(b.username || '', 40).toLowerCase(); } catch { /* ignore */ } }
       if (!username) return json({ error: '缺少 username' }, 400);
       if (username === user.username) return json({ error: '不能删除当前登录账号' }, 400);
       const target = await users.getJSON('u:' + username);
@@ -365,7 +377,7 @@ async function handle(req, url) {
   }
 
   /* ---- intel CRUD ---- */
-  if (path === '/api/intel') {
+  if (route === 'intel') {
     const store = await getStore('intel');
     if (method === 'GET') {
       return json({ intel: await listIntel(req, url) });
@@ -400,7 +412,8 @@ async function handle(req, url) {
       return json({ item: rec });
     }
     if (method === 'DELETE') {
-      const id = str(url.searchParams.get('id') || '', 80);
+      let id = str(url.searchParams.get('id') || '', 80);
+      if (!id) { try { const b = await readBody(req); id = str(b.id || '', 80); } catch { /* ignore */ } }
       if (!id) return json({ error: '缺少 id' }, 400);
       const existing = await store.getJSON('i:' + id);
       if (!existing) return json({ error: '情报不存在' }, 404);
@@ -415,15 +428,16 @@ async function handle(req, url) {
   return json({ error: '接口不存在' }, 404);
 }
 
-export default async (req) => {
-  const url = new URL(req.url);
+export async function handleRoute(route, req) {
   try {
-    return await handle(req, url);
+    return await handle(route, req);
   } catch (e) {
     const status = e && e.status ? e.status : 500;
     const msg = e && e.message ? e.message : '服务异常';
     return json({ error: status >= 500 ? '服务异常：' + msg : msg }, status);
   }
-};
+}
 
-export const config = { path: '/api/*' };
+export function methodNotAllowed(allow) {
+  return json({ error: '请求方法不支持' }, 405, { allow });
+}

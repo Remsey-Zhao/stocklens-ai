@@ -4524,7 +4524,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const rec = intel.records.find((r) => r.id === id);
     if (!rec) return;
     if (!window.confirm(`确认删除「${rec.company}${rec.roleTitle ? ' · ' + rec.roleTitle : ''}」这条情报？删除后无法恢复。`)) return;
-    const r = await api('/api/intel?id=' + encodeURIComponent(id), { method: 'DELETE' });
+    const r = await api('/api/intel?id=' + encodeURIComponent(id), { method: 'DELETE', body: { id } });
     if (!r.ok) { window.alert(r.error || '删除失败'); return; }
     if (intel.editingId === id) resetForm();
     await loadIntel();
@@ -4782,7 +4782,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function delUser(username) {
     if (!window.confirm(`确认删除账号 @${username}？`)) return;
-    const r = await api('/api/users?username=' + encodeURIComponent(username), { method: 'DELETE' });
+    const r = await api('/api/users?username=' + encodeURIComponent(username), { method: 'DELETE', body: { username } });
     if (!r.ok) { window.alert(r.error || '删除失败'); return; }
     await loadUsers();
     renderIntelView();

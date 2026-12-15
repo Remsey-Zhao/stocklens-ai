@@ -76,7 +76,7 @@ python scripts/signals_scan.py --days 7 --cache-dir /tmp/sl_signals_cache   # �
 
 ### 架构
 - 前端：`index.html`（第三视图「事件与情报」的登录 + 表单 + 列表）。
-- 后端：`netlify/functions/api.mjs`（Netlify Functions v2，路径 `/api/*`）。
+- 后端：`netlify/lib/intel-api.mjs`（核心逻辑）+ 6 个独立 Netlify Functions：`netlify/functions/{login,logout,me,password,users,intel}.mjs`，每个用精确 `config.path`（`/api/login` 等）暴露，不依赖 `req.url` 的路径解析。
 - 存储：**Netlify Blobs**（服务端键值存储，每设备实时同步；记录键 `i:{id}`，用户键 `u:{username}`），**不写入 Git 仓库**。
 - 本地开发服务器：`scripts/intel_dev.mjs`（静态文件 + `/api/*` 路由到同一个 Function，内存存储，无需 Netlify 账号）。
 
