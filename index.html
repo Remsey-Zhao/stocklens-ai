@@ -289,7 +289,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 }
 
 /* ================= view switch ================= */
-.viewbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#e9eef5;border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px}
+.viewbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#e9eef5;border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px}
 .viewbar button{border:0;background:transparent;border-radius:10px;padding:10px 14px;text-align:left;color:var(--muted);display:flex;flex-direction:column;gap:2px;transition:.15s}
 .viewbar button b{font-size:14px;color:#344054;letter-spacing:.01em}
 .viewbar button span{font-size:10.5px;color:var(--muted)}
@@ -379,7 +379,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .fchip:hover{border-color:#cbd5e1}
 .fchip.active{background:var(--navy);border-color:var(--navy);color:#fff}
 .mkt-table-wrap{max-height:640px;border-radius:10px}
-.mkt-table{min-width:1180px}
+.mkt-table{min-width:1280px}
 .mkt-table td{font-variant-numeric:tabular-nums}
 .mkt-table td.name-cell{max-width:150px;white-space:normal;line-height:1.3}
 .mkt-table .nm{display:block;font-weight:700;color:var(--navy);cursor:pointer}
@@ -436,6 +436,115 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .ms-note,.ms-sep{display:none}
   .mkt-status{align-items:flex-start}
 }
+
+
+/* ================= public event signals & internal intel ================= */
+.ev-tag{display:inline-block;font-size:9.5px;font-weight:800;line-height:1.5;padding:1px 6px;border-radius:99px;white-space:nowrap;vertical-align:middle;border:1px solid transparent}
+.ev-tag.ev-expansion{background:#fee4e2;color:#b42318;border-color:#fecdca}
+.ev-tag.ev-rd{background:#e0f2fe;color:#0e7490;border-color:#bae6fd}
+.ev-tag.ev-order{background:#ccfbf1;color:#0f766e;border-color:#99f6e4}
+.ev-tag.ev-capital{background:#fef0c7;color:#93370d;border-color:#fedf89}
+.ev-tag.ev-mgmt{background:#f4f3ff;color:#5925dc;border-color:#d9d6fe}
+.ev-tag.ev-performance{background:#fdf2fa;color:#c11574;border-color:#fccfee}
+.ev-tag.ev-risk{background:#fef3f2;color:#912018;border-color:#fda29b}
+.ev-tag.alt{opacity:.82}
+.ev-td{white-space:nowrap}
+.ev-cell{display:inline-flex;align-items:center;gap:4px;justify-content:flex-end;flex-wrap:wrap}
+.ev-score{font-weight:800;font-size:11px;min-width:20px;text-align:right;font-variant-numeric:tabular-nums}
+.ev-none{color:var(--muted2)}
+.ev-feed{max-height:520px;overflow:auto;border:1px solid var(--line2);border-radius:10px;background:#fbfcfe}
+.ev-feed-list{display:flex;flex-direction:column}
+.ev-item{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;padding:6px 10px;border-bottom:1px dashed var(--line2);font-size:11.5px}
+.ev-item:last-child{border-bottom:0}
+.ev-date{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:40px}
+.ev-pol{font-size:10px;font-weight:700;white-space:nowrap}
+.ev-pol.flat{color:var(--muted)}
+.ev-title{color:#344054;text-decoration:none;flex:1 1 240px;min-width:160px;line-height:1.45;word-break:break-word}
+.ev-title:hover{color:var(--teal);text-decoration:underline}
+.ev-company{border:1px solid var(--line);background:#fff;border-radius:7px;padding:2px 7px;font-size:10px;color:#475467;white-space:nowrap}
+.ev-company:hover{border-color:var(--teal);color:var(--teal)}
+.ev-summary{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:#f8fafc;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.ev-sum-main{display:flex;align-items:baseline;gap:6px}
+.ev-big{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.ev-sum-main span{font-size:11px;color:var(--muted)}
+.ev-sum-meta{font-size:11.5px;color:#475467;font-variant-numeric:tabular-nums}
+.ev-sum-types{margin-top:4px;display:flex;gap:4px;flex-wrap:wrap}
+.ev-timeline{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.ev-tl-item{display:flex;flex-wrap:wrap;gap:5px 8px;align-items:center;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:#fff;font-size:11.5px}
+.ev-tl-date{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:var(--muted);min-width:76px}
+
+.lock-tag{display:inline-block;font-size:9.5px;font-weight:800;padding:1px 7px;border-radius:99px;background:#fef0c7;color:#93370d;border:1px solid #fedf89;vertical-align:middle;margin-left:4px;white-space:nowrap}
+.intel-user{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px}
+.intel-user.hidden,.lock-tag.hidden{display:none}
+.intel-who{font-weight:700;color:var(--navy)}
+.intel-who small{color:var(--muted);font-weight:500}
+.intel-pw{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#f8fafc;border:1px dashed var(--line);border-radius:9px;padding:8px 10px;margin-bottom:10px;font-size:11px}
+.intel-pw.hidden{display:none}
+.intel-pw input{width:150px;height:30px;font-size:11px}
+.intel-login{display:grid;gap:8px;background:#f8fafc;border:1px solid var(--line2);border-radius:12px;padding:14px}
+.intel-login-hint{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:#475467;line-height:1.6}
+.intel-login-hint b{color:var(--navy);font-size:13px}
+.intel-login form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.intel-login input{width:170px;height:34px;font-size:12px}
+.intel-login .btn{height:34px}
+.intel-msg{font-size:11px;font-weight:600;min-height:16px}
+.intel-msg.bad{color:#b42318}
+.intel-msg.ok{color:#067647}
+.intel-grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
+.intel-form-wrap h4,.intel-list-wrap h4,.intel-admin-grid h4{font-size:12.5px;color:var(--navy);margin:0 0 8px}
+.intel-form{display:grid;gap:8px}
+.intel-form .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.intel-form .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.intel-form .field span{font-size:10.5px}
+.intel-form input,.intel-form select,.intel-form textarea{font-size:11.5px}
+.intel-form textarea{resize:vertical;min-height:64px}
+.intel-form-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.intel-tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.intel-count{font-size:10.5px;color:var(--muted);margin-bottom:6px}
+#intelList{display:flex;flex-direction:column;gap:8px;max-height:640px;overflow:auto;padding-right:2px}
+.intel-card{border:1px solid var(--line);border-radius:10px;background:#fff;padding:9px 11px;box-shadow:0 1px 2px rgba(16,24,40,.03)}
+.intel-card.compact{padding:8px 10px}
+.ic-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.ic-title{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px}
+.ic-title b{color:var(--navy)}
+.ic-title .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:#475467;background:#f4f7fb;border:1px solid var(--line2);border-radius:5px;padding:1px 5px}
+.ic-actions{display:flex;gap:4px;flex-wrap:wrap}
+.btn.tiny.danger{color:#b42318;border-color:#fecdca}
+.btn.tiny.danger:hover{background:#fef3f2}
+.intel-badge{display:inline-block;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:99px;background:#f2f4f7;color:#475467;white-space:nowrap}
+.intel-badge.type-expansion,.intel-badge.type-production{background:#fee4e2;color:#b42318}
+.intel-badge.type-new_role{background:#e0f2fe;color:#0e7490}
+.intel-badge.type-financing{background:#fef0c7;color:#93370d}
+.intel-badge.type-mgmt{background:#f4f3ff;color:#5925dc}
+.intel-badge.st-following{background:#e0f2fe;color:#0e7490}
+.intel-badge.st-done{background:#dcfae6;color:#067647}
+.intel-badge.st-dropped{background:#f2f4f7;color:#667085;text-decoration:line-through}
+.intel-badge.conf-confidential{background:#fee4e2;color:#912018}
+.intel-badge.conf-public{background:#dcfae6;color:#067647}
+.ic-body{margin-top:6px;display:grid;gap:3px;font-size:11.5px}
+.ic-line{display:grid;grid-template-columns:64px 1fr;gap:6px}
+.ic-line span{color:var(--muted)}
+.ic-line b{color:#344054;font-weight:600}
+.ic-tags{display:flex;gap:4px 10px;flex-wrap:wrap;font-size:10.5px;color:var(--muted)}
+.ic-notes{margin-top:2px;font-size:11.5px;color:#475467;background:#f8fafc;border:1px dashed var(--line2);border-radius:7px;padding:5px 8px;white-space:pre-wrap;word-break:break-word}
+.ic-foot{margin-top:6px;font-size:10px;color:var(--muted2)}
+.intel-admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+.intel-user-list{display:flex;flex-direction:column;gap:4px}
+.intel-user-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;padding:4px 0;border-bottom:1px dashed var(--line2)}
+.intel-user-form{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.intel-user-form input,.intel-user-form select{width:140px;height:30px;font-size:11px}
+.intel-stock-list{display:flex;flex-direction:column;gap:6px}
+
+@media(max-width:1080px){
+  .intel-grid{grid-template-columns:1fr}
+  .intel-admin-grid{grid-template-columns:1fr}
+  #intelList{max-height:none}
+}
+@media(max-width:760px){
+  .intel-form .row2,.intel-form .row3{grid-template-columns:1fr}
+  .ev-summary{gap:8px}
+  .ev-tl-date{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -457,7 +566,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 <main class="shell">
   <nav class="viewbar" id="viewTabs" aria-label="视图切换">
     <button class="active" data-view="market" type="button"><b>A 股全盘实时</b><span>全市场行情 · 广度 · 板块 · 排行 · 趋势评分</span></button>
-    <button data-view="stock" type="button"><b>个股深度分析</b><span>分时 · 指标 · AI 概率 · 样本外回测</span></button>
+    <button data-view="stock" type="button"><b>个股深度分析</b><span>分时 · 指标 · AI 概率 · 事件与情报 · 回测</span></button>
+    <button data-view="intel" type="button"><b>事件与情报</b><span>公开公告事件流 · 内部情报台账（仅内部登录）</span></button>
   </nav>
 
   <!-- ================= A 股全盘实时 ================= -->
@@ -516,6 +626,18 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <div class="mkt-toolbar">
         <input type="text" id="mktSearch" placeholder="搜索代码 / 名称，如 600519、茅台" autocomplete="off">
         <select id="mktIndustry"><option value="">全部行业</option></select>
+        <select id="mktEvent" title="按公开公告事件筛选（来自 data/signals.json）">
+          <option value="">全部事件</option>
+          <option value="__recent">近 30 天有事件</option>
+          <option value="__any">近 90 天有事件</option>
+          <option value="expansion">产能扩张</option>
+          <option value="rd">研发管线</option>
+          <option value="order">订单中标</option>
+          <option value="capital">资本运作</option>
+          <option value="mgmt">高管变动</option>
+          <option value="performance">业绩</option>
+          <option value="risk">风险提示</option>
+        </select>
         <select id="mktSort">
           <option value="pct">排序：涨跌幅</option>
           <option value="amount">排序：成交额</option>
@@ -525,6 +647,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
           <option value="strength">排序：盘面强度分</option>
           <option value="pct60">排序：60 日涨跌</option>
           <option value="score">排序：模型趋势评分</option>
+          <option value="eventScore">排序：事件信号分</option>
         </select>
         <select id="mktPageSize" class="mini-select"><option value="50">50 条/页</option><option value="100" selected>100 条/页</option><option value="200">200 条/页</option></select>
       </div>
@@ -541,12 +664,146 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       </div>
       <div class="table-wrap mkt-table-wrap">
         <table id="mktTable" class="mkt-table">
-          <thead><tr><th></th><th>代码</th><th>名称 / 行业</th><th class="num">最新价</th><th class="num">涨跌幅</th><th class="num">5 分钟</th><th class="num">量比</th><th class="num">换手</th><th class="num">成交额</th><th class="num">主力净流入</th><th class="num">60 日</th><th class="num" title="基于当日涨跌幅、量比、换手、振幅、日内位置、主力净流入、60日涨跌的规则化盘面强度分">盘面强度</th><th class="num" title="来自每日模型 data/screener.json">趋势评分</th><th class="num">操作</th></tr></thead>
-          <tbody id="mktTbody"><tr><td colspan="14" class="mkt-empty">正在加载全盘行情…</td></tr></tbody>
+          <thead><tr><th></th><th>代码</th><th>名称 / 行业</th><th class="num">最新价</th><th class="num">涨跌幅</th><th class="num">5 分钟</th><th class="num">量比</th><th class="num">换手</th><th class="num">成交额</th><th class="num">主力净流入</th><th class="num">60 日</th><th class="num" title="基于当日涨跌幅、量比、换手、振幅、日内位置、主力净流入、60日涨跌的规则化盘面强度分">盘面强度</th><th class="num" title="来自每日模型 data/screener.json">趋势评分</th><th class="num" title="来自公开公告的规则化事件信号（data/signals.json）：标签+0–100 分，50=中性；仅为公告提示，非涨跌预测">事件信号</th><th class="num">操作</th></tr></thead>
+          <tbody id="mktTbody"><tr><td colspan="15" class="mkt-empty">正在加载全盘行情…</td></tr></tbody>
         </table>
       </div>
       <div class="mkt-pager" id="mktPager"></div>
-      <p class="mini-note" style="margin-top:8px">「盘面强度分」为基于当日盘口与量价的规则化评分（0–100），不是收益预测；「趋势评分 / 模型看多」来自每日收盘后的 walk-forward 模型数据（<code>data/screener.json</code>），尚未生成时显示 «—»。全盘快照交易时段约每 60 秒刷新一次，指数/板块约每 12 秒刷新；非交易时段自动停止轮询。接口为公开免费接口，可能延迟或限流，失败时保留上一次成功数据。</p>
+      <p class="mini-note" style="margin-top:8px">「盘面强度分」为基于当日盘口与量价的规则化评分（0–100），不是收益预测；「趋势评分 / 模型看多」来自每日收盘后的 walk-forward 模型数据（<code>data/screener.json</code>）；「事件信号」来自近 90 天公开公告的关键词规则（<code>data/signals.json</code>），仅为公开信息提示，不是涨跌预测。全盘快照交易时段约每 60 秒刷新一次，指数/板块约每 12 秒刷新；非交易时段自动停止轮询。接口为公开免费接口，可能延迟或限流，失败时保留上一次成功数据。</p>
+    </div>
+  </section>
+
+  <!-- ================= 事件与情报 ================= -->
+  <section id="intelView" class="hidden">
+    <div class="card pad" style="margin-bottom:12px">
+      <div class="card-head">
+        <div>
+          <h3>公开事件流 · 公告信号</h3>
+          <div class="sub" id="pubEventsMeta">正在加载公开事件数据…</div>
+        </div>
+      </div>
+      <div class="mkt-toolbar">
+        <input type="text" id="pubEventSearch" placeholder="搜索代码 / 公司 / 标题关键词，如 多肽、中标、回购" autocomplete="off">
+        <select id="pubEventType"><option value="">全部事件类型</option></select>
+        <select id="pubEventRange">
+          <option value="7">近 7 天</option>
+          <option value="30" selected>近 30 天</option>
+          <option value="90">近 90 天</option>
+        </select>
+      </div>
+      <div id="pubEventsBox" class="ev-feed"><div class="mini-note">正在加载公开事件流…</div></div>
+      <p class="mini-note" style="margin-top:8px">公开事件流只汇总<b>已公开披露</b>的公告（东方财富公告接口），按关键词规则分类并标注偏多/偏空，供行业跟踪与线索发现参考；不构成投资建议，也不是涨跌预测。点击右侧公司按钮可跳转到个股深度分析。</p>
+    </div>
+
+    <div class="card pad">
+      <div class="card-head">
+        <div>
+          <h3>内部情报台 <span class="lock-tag">仅内部 · 不参与模型预测</span></h3>
+          <div class="sub" id="intelNotice">正在检查登录状态…</div>
+        </div>
+        <div id="intelUserBox" class="intel-user hidden"></div>
+      </div>
+
+      <div id="intelPwBox" class="intel-pw hidden">
+        <b>修改密码</b>
+        <input id="pwOld" type="password" placeholder="原密码" autocomplete="current-password">
+        <input id="pwNew" type="password" placeholder="新密码（至少 6 位）" autocomplete="new-password">
+        <input id="pwNew2" type="password" placeholder="再次输入新密码" autocomplete="new-password">
+        <button class="btn tiny teal" id="intelPwSubmit" type="button">确认修改</button>
+        <span class="intel-msg" id="pwMsg"></span>
+      </div>
+
+      <div id="intelAuthBox" class="hidden">
+        <div class="intel-login">
+          <div class="intel-login-hint">
+            <b>内部账号登录</b>
+            <span>多设备同步 · 每人独立账号（记录谁录入）· 数据保存在 Netlify Blobs（服务端），不写入公开仓库。情报仅用于 BD / 人才地图 / 候选人 mapping，禁止用于个股涨跌预测或交易建议。</span>
+          </div>
+          <form id="intelLoginForm" autocomplete="on">
+            <input id="intelLoginUser" type="text" placeholder="用户名" autocomplete="username">
+            <input id="intelLoginPass" type="password" placeholder="密码" autocomplete="current-password">
+            <button class="btn teal" id="intelLoginBtn" type="submit">登录</button>
+          </form>
+          <div class="intel-msg" id="intelLoginMsg"></div>
+        </div>
+      </div>
+
+      <div id="intelApp" class="hidden">
+        <div class="intel-grid">
+          <div class="intel-form-wrap">
+            <h4 id="intelFormTitle">新增情报</h4>
+            <form id="intelForm" class="intel-form">
+              <div class="row2">
+                <label class="field"><span>公司名称 *</span><input id="intelCompany" type="text" placeholder="如 某某生物" required></label>
+                <label class="field"><span>股票代码（可选）</span><input id="intelCode" type="text" placeholder="6 位代码，如 300750" maxlength="6" inputmode="numeric"></label>
+              </div>
+              <div class="row2">
+                <label class="field"><span>情报类型 *</span>
+                  <select id="intelType">
+                    <option value="new_role">新增岗位</option>
+                    <option value="expansion">新基地 / 扩产</option>
+                    <option value="production">投产 / 量产</option>
+                    <option value="financing">融资 / 并购</option>
+                    <option value="mgmt">高管变动</option>
+                    <option value="other">其他</option>
+                  </select>
+                </label>
+                <label class="field"><span>岗位名称</span><input id="intelRole" type="text" placeholder="如 厂长 / 研发总监"></label>
+              </div>
+              <label class="field"><span>背景要求 / 关键条件</span><input id="intelBackground" type="text" placeholder="如 多肽背景、GMP 放大、10 年以上经验"></label>
+              <div class="row3">
+                <label class="field"><span>级别 / 职级</span><input id="intelLevel" type="text" placeholder="如 VP / 总监"></label>
+                <label class="field"><span>地点</span><input id="intelLocation" type="text" placeholder="如 江苏常州"></label>
+                <label class="field"><span>人数</span><input id="intelHeadcount" type="text" placeholder="如 1"></label>
+              </div>
+              <div class="row2">
+                <label class="field"><span>进展阶段</span><input id="intelStage" type="text" placeholder="如 新基地即将建成 / 面试中"></label>
+                <label class="field"><span>来源</span><input id="intelSource" type="text" placeholder="如 客户口头告知 / 候选人"></label>
+              </div>
+              <div class="row3">
+                <label class="field"><span>保密级别</span>
+                  <select id="intelConf">
+                    <option value="confidential">机密（仅内部）</option>
+                    <option value="internal" selected>内部</option>
+                    <option value="public">可公开</option>
+                  </select>
+                </label>
+                <label class="field"><span>跟进状态</span>
+                  <select id="intelStatus">
+                    <option value="open" selected>待跟进</option>
+                    <option value="following">跟进中</option>
+                    <option value="done">已关闭</option>
+                    <option value="dropped">已放弃</option>
+                  </select>
+                </label>
+                <label class="field"><span>情报日期</span><input id="intelDate" type="date"></label>
+              </div>
+              <label class="field"><span>备注</span><textarea id="intelNotes" rows="3" placeholder="补充细节：对接人、时间窗、薪酬预算、候选人线索等"></textarea></label>
+              <div class="intel-form-actions">
+                <button class="btn teal" id="intelSaveBtn" type="submit">保存情报</button>
+                <button class="btn hidden" id="intelCancelBtn" type="button">取消编辑</button>
+                <span class="intel-msg" id="intelFormMsg"></span>
+              </div>
+              <p class="mini-note" style="margin:0">提示：客户私下告知、网上没有的消息也可以录入，但仅限内部用于 BD / 人才地图 / 候选人 mapping；<b>不要用于买卖股票或对外传播</b>。</p>
+            </form>
+          </div>
+          <div class="intel-list-wrap">
+            <div class="mkt-toolbar">
+              <input id="intelSearch" type="text" placeholder="搜索公司 / 岗位 / 背景 / 备注" autocomplete="off">
+              <select id="intelTypeFilter"><option value="">全部类型</option></select>
+              <select id="intelStatusFilter"><option value="">全部状态</option></select>
+            </div>
+            <div class="intel-tools">
+              <button class="btn tiny" id="intelExportCsv" type="button">导出当前筛选 CSV</button>
+              <button class="btn tiny" id="intelExportJson" type="button">导出 JSON 备份</button>
+              <button class="btn tiny" id="intelImportBtn" type="button">导入 JSON</button>
+              <input type="file" id="intelImportFile" accept=".json,application/json" class="hidden">
+            </div>
+            <div id="intelList"><div class="mini-note">正在加载内部情报…</div></div>
+          </div>
+        </div>
+        <div id="intelAdminBox"></div>
+      </div>
     </div>
   </section>
 
@@ -705,6 +962,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
         <nav class="tabs" id="tabs">
           <button class="active" data-tab="overview" type="button">总览</button>
           <button data-tab="intraday" type="button">盘中分时</button>
+          <button data-tab="events" type="button">事件与情报</button>
           <button data-tab="model" type="button">AI 模型</button>
           <button data-tab="backtest" type="button">回测</button>
           <button data-tab="data" type="button">数据</button>
@@ -750,6 +1008,17 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
           <div class="grid2 equal">
             <div class="card pad"><h3>盘中状态</h3><div id="intradayStats"></div></div>
             <div class="card pad"><h3>盘中 nowcast（若现在收盘）</h3><div id="intradayNowcast"></div></div>
+          </div>
+        </section>
+
+        <section id="tab-events" class="tab-body hidden">
+          <div class="card pad">
+            <div class="card-head"><h3>公开事件时间线</h3><span class="badge" id="stockEventBadge">—</span></div>
+            <div id="stockEventsBox"><div class="mini-note">加载 A 股标的后显示公开公告事件。</div></div>
+          </div>
+          <div class="card pad">
+            <div class="card-head"><h3>内部情报 <span class="lock-tag">仅内部 · 不参与模型预测</span></h3><span class="sub">关联本公司的内部情报记录（仅登录后可见）</span></div>
+            <div id="stockIntelBox"><div class="mini-note">登录内部情报台后显示。</div></div>
           </div>
         </section>
 
@@ -1875,6 +2144,7 @@ function drawActive() {
   if (!state.analysis) return;
   if (state.tab === 'overview') drawPriceChart();
   else if (state.tab === 'intraday') { if (window.SL_drawIntraday) window.SL_drawIntraday(); }
+  else if (state.tab === 'events') { if (window.SL_renderStockEvents) window.SL_renderStockEvents(); }
   else if (state.tab === 'model') drawGauge($('#gauge'), state.analysis.modelReady ? state.analysis.prob : 0.5, state.analysis.modelReady);
   else if (state.tab === 'backtest') drawEquityChart();
 }
@@ -2315,7 +2585,7 @@ function bindUI() {
     const b = e.target.closest('button[data-tab]'); if (!b) return;
     state.tab = b.dataset.tab;
     $$('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
-    ['overview', 'intraday', 'model', 'backtest', 'data'].forEach((k) => { const el = $('#tab-' + k); if (el) el.classList.toggle('hidden', k !== state.tab); });
+    ['overview', 'intraday', 'events', 'model', 'backtest', 'data'].forEach((k) => { const el = $('#tab-' + k); if (el) el.classList.toggle('hidden', k !== state.tab); });
     drawActive();
   });
 
@@ -2916,7 +3186,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lastFull: 0, lastFast: 0, lastRegime: 0, lastPools: 0, lastFastOk: 0, lastFullOk: 0,
     busyFast: false, busyFull: false, busyRegime: false, busyPools: false, loading: false,
     progress: null, lastError: '',
-    filters: { search: '', industry: '', filter: 'all', sort: 'pct', page: 1, pageSize: 100 },
+    filters: { search: '', industry: '', filter: 'all', sort: 'pct', event: '', page: 1, pageSize: 100 },
   };
 
   function mktAlert(kind, msg) {
@@ -3177,7 +3447,7 @@ document.addEventListener('DOMContentLoaded', () => {
     mkt.busyFull = true; mkt.loading = true; mkt.lastFull = Date.now();
     if (initial) {
       const tb = document.getElementById('mktTbody');
-      if (tb && !mkt.stocks.length) tb.innerHTML = '<tr><td colspan="14" class="mkt-empty">正在加载全盘行情…</td></tr>';
+      if (tb && !mkt.stocks.length) tb.innerHTML = '<tr><td colspan="15" class="mkt-empty">正在加载全盘行情…</td></tr>';
     }
     const setProg = (txt) => { if (initial && mkt.progress != null) { const el = document.getElementById('mktModelNote'); if (el && !mkt.modelMeta) el.textContent = txt; } };
     try {
@@ -3227,7 +3497,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         mktAlert('bad', `全盘行情加载失败：${esc(mkt.lastError)}。可能是接口限流或网络问题，请点击「立即刷新」重试。`);
         const tb = document.getElementById('mktTbody');
-        if (tb) tb.innerHTML = '<tr><td colspan="14" class="mkt-empty">加载失败，点击右上角「立即刷新」重试。</td></tr>';
+        if (tb) tb.innerHTML = '<tr><td colspan="15" class="mkt-empty">加载失败，点击右上角「立即刷新」重试。</td></tr>';
       }
     } finally {
       mkt.busyFull = false; mkt.loading = false; mkt.progress = null; renderMarketStatus();
@@ -3327,11 +3597,17 @@ document.addEventListener('DOMContentLoaded', () => {
     else if (f.filter === 'vol') arr = arr.filter((s) => s.volumeRatio != null && s.volumeRatio > 2);
     else if (f.filter === 'inflow') arr = arr.filter((s) => s.mainInflow != null && s.mainInflow > 0);
     else if (f.filter === 'bull') arr = arr.filter((s) => isModelBull(modelOf(s.code)));
+    if (f.event) {
+      if (f.event === '__any') arr = arr.filter((s) => window.SL_eventCell && window.SL_eventCell(s.code).has);
+      else if (f.event === '__recent') arr = arr.filter((s) => { const c = window.SL_eventCell && window.SL_eventCell(s.code); return c && c.has && c.n30 > 0; });
+      else arr = arr.filter((s) => window.SL_hasEventType && window.SL_hasEventType(s.code, f.event));
+    }
     if (q) arr = arr.filter((s) => s.code.indexOf(q) >= 0 || s.name.toLowerCase().indexOf(q) >= 0);
     const sortKey = f.sort;
     const val = (s) => {
       if (sortKey === 'score') { const m = modelOf(s.code); return m && m.score != null ? m.score : null; }
       if (sortKey === 'strength') return s.strength;
+      if (sortKey === 'eventScore') return window.SL_eventScore ? window.SL_eventScore(s.code) : null;
       return s[sortKey];
     };
     arr = arr.slice().sort((a, b) => {
@@ -3362,12 +3638,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const rows = arr.slice(start, start + pageSize);
     if (count) count.textContent = `${arr.length.toLocaleString()} 只（全盘 ${mkt.stocks.length.toLocaleString()} 只）`;
     if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="14" class="mkt-empty">${mkt.stocks.length ? (f.filter === 'bull' && !mkt.model ? '模型数据尚未生成，暂时无法按「模型看多」筛选。' : '没有符合条件的股票，试试调整筛选或搜索条件。') : '暂无数据'}</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="15" class="mkt-empty">${mkt.stocks.length ? (f.filter === 'bull' && !mkt.model ? '模型数据尚未生成，暂时无法按「模型看多」筛选。' : '没有符合条件的股票，试试调整筛选或搜索条件。') : '暂无数据'}</td></tr>`;
     } else {
       tbody.innerHTML = rows.map((s) => {
         const m = modelOf(s.code);
         const cls = changeClass(s.pct);
         const watched = mkt.watch.has(s.code);
+        const ev = window.SL_eventCell ? window.SL_eventCell(s.code) : { html: '<span class="ev-none">—</span>' };
         const tags = [];
         if (s.limitUp) tags.push('<span class="sig-tag limitup">涨停</span>');
         if (s.limitDown) tags.push('<span class="sig-tag limitdown">跌停</span>');
@@ -3389,6 +3666,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td class="num ${changeClass(s.pct60)}">${fmtSignedPct(s.pct60, 1)}</td>
           <td class="num">${strengthCell}</td>
           <td class="num"${title}>${scoreCell}</td>
+          <td class="num ev-td">${ev.html}</td>
           <td><button class="btn tiny" type="button" data-open="${esc(s.code)}">深度分析</button></td>
         </tr>`;
       }).join('');
@@ -3424,6 +3702,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     on('mktIndustry', 'change', (e) => { mkt.filters.industry = e.target.value; mkt.filters.page = 1; renderTable(); renderIndustries(); });
     on('mktSort', 'change', (e) => { mkt.filters.sort = e.target.value; mkt.filters.page = 1; renderTable(); });
+    on('mktEvent', 'change', (e) => { mkt.filters.event = e.target.value; mkt.filters.page = 1; renderTable(); });
     on('mktPageSize', 'change', (e) => { mkt.filters.pageSize = parseInt(e.target.value, 10) || 100; mkt.filters.page = 1; renderTable(); });
     on('mktFilters', 'click', (e) => {
       const b = e.target.closest('button[data-filter]'); if (!b) return;
@@ -3468,10 +3747,11 @@ document.addEventListener('DOMContentLoaded', () => {
     on('mktExport', 'click', () => {
       const arr = getFilteredStocks();
       if (!arr.length) { mktAlert('warn', '当前筛选没有可导出的股票。'); return; }
-      const rows = [['code', 'name', 'industry', 'price', 'pct', 'chg5m', 'volume_ratio', 'turnover', 'amount', 'main_inflow', 'pct60', 'strength', 'model_score', 'model_prob_up']];
+      const rows = [['code', 'name', 'industry', 'price', 'pct', 'chg5m', 'volume_ratio', 'turnover', 'amount', 'main_inflow', 'pct60', 'strength', 'model_score', 'model_prob_up', 'event_score', 'event_types', 'event_latest', 'event_n30', 'event_n90']];
       arr.forEach((s) => {
         const m = modelOf(s.code);
-        rows.push([s.code, s.name, s.industry, s.price, s.pct, s.chg5m, s.volumeRatio, s.turnover, s.amount, s.mainInflow, s.pct60, s.strength, m ? m.score : '', m ? m.up : '']);
+        const ev = window.SL_eventCell ? window.SL_eventCell(s.code) : { has: false };
+        rows.push([s.code, s.name, s.industry, s.price, s.pct, s.chg5m, s.volumeRatio, s.turnover, s.amount, s.mainInflow, s.pct60, s.strength, m ? m.score : '', m ? m.up : '', ev.has ? ev.score : '', ev.has ? (ev.types || []).join('/') : '', ev.has ? ev.latest : '', ev.has ? ev.n30 : '', ev.has ? ev.n90 : '']);
       });
       downloadCSV(`stocklens_ashare_${cstNow().date}.csv`, rows);
     });
@@ -3514,6 +3794,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (ncEl) ncEl.innerHTML = '<div class="mini-note">加载 A 股实时数据后显示盘中 nowcast（「若现在收盘」的模型概率估算）。</div>';
       if (state.tab === 'intraday') drawIntraday();
     }
+    if (state.tab === 'events' && window.SL_renderStockEvents) window.SL_renderStockEvents();
   };
 
   async function getBenchmarkRows() {
@@ -3691,7 +3972,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // make sure the overview tab is active
       state.tab = 'overview';
       document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'overview'));
-      ['overview', 'intraday', 'model', 'backtest', 'data'].forEach((k) => { const el = document.getElementById('tab-' + k); if (el) el.classList.toggle('hidden', k !== 'overview'); });
+      ['overview', 'intraday', 'events', 'model', 'backtest', 'data'].forEach((k) => { const el = document.getElementById('tab-' + k); if (el) el.classList.toggle('hidden', k !== 'overview'); });
       runAnalysis();
       computeRs(rows, token);
     } catch (e) {
@@ -3708,6 +3989,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (state.source === 'ashare') {
       renderIntradayMeta();
       if (state.tab === 'intraday') drawIntraday();
+      if (state.tab === 'events' && window.SL_renderStockEvents) window.SL_renderStockEvents();
     }
   };
 
@@ -3852,18 +4134,25 @@ document.addEventListener('DOMContentLoaded', () => {
      View switching & initialization
      ========================================================================== */
   function setView(view) {
-    state.view = view === 'stock' ? 'stock' : 'market';
+    state.view = (view === 'stock' || view === 'intel') ? view : 'market';
     document.querySelectorAll('#viewTabs button').forEach((b) => b.classList.toggle('active', b.dataset.view === state.view));
-    const mv = document.getElementById('marketView'); const sv = document.getElementById('stockView');
+    const mv = document.getElementById('marketView'); const sv = document.getElementById('stockView'); const iv = document.getElementById('intelView');
     if (mv) mv.classList.toggle('hidden', state.view !== 'market');
     if (sv) sv.classList.toggle('hidden', state.view !== 'stock');
+    if (iv) iv.classList.toggle('hidden', state.view !== 'intel');
     if (state.view === 'market') {
       renderMarketStatus();
+    } else if (state.view === 'intel') {
+      if (window.SL_onIntelView) window.SL_onIntelView();
     } else {
       if (!state.rows.length && window.loadDemo) loadDemo();
       if (state.analysis) drawActive();
+      if (state.tab === 'events' && window.SL_renderStockEvents) window.SL_renderStockEvents();
     }
   }
+  window.SL_setView = setView;
+  window.SL_rerenderMarketTable = renderTable;
+  window.SL_stockName = (code) => { const s = mkt.byCode.get(code); return s ? s.name : ''; };
   function SL_openStock(code) {
     setView('stock');
     SL_loadAshare(code);
@@ -3903,7 +4192,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function refreshMarketBootstrap() {
-    // initial load: fast widgets + full snapshot + pools + regime + model
+    // initial load: fast widgets + full snapshot + pools + regime + model + public events + internal auth
+    if (window.SL_initIntel) window.SL_initIntel();
     refreshFast(false);
     refreshPools();
     refreshRegime();
@@ -3923,6 +4213,768 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!autoTicker) autoTicker = setInterval(autoTick, 1500);
   }
   window.SL_init = SL_init;
+})();
+
+
+/* ================= intel.js ================= */
+'use strict';
+
+/* ============================================================================
+   Public event signals (data/signals.json) + internal intelligence ledger
+   - Public layer: read-only event timeline from public announcements only.
+   - Internal layer: login-protected CRUD backed by Netlify Functions + Blobs
+     (or the local dev server). Internal notes are NEVER used by the model.
+   ========================================================================== */
+(function () {
+  const TYPE_FALLBACK = {
+    expansion: '产能扩张', rd: '研发管线', order: '订单中标', capital: '资本运作',
+    mgmt: '高管变动', performance: '业绩', risk: '风险提示',
+  };
+  const TYPE_SHORT = {
+    expansion: '扩产', rd: '研发', order: '订单', capital: '资本运作',
+    mgmt: '高管', performance: '业绩', risk: '风险',
+  };
+  const TYPE_ORDER = ['expansion', 'rd', 'order', 'capital', 'mgmt', 'performance', 'risk'];
+  const INTEL_TYPES = {
+    new_role: '新增岗位', expansion: '新基地/扩产', production: '投产/量产',
+    financing: '融资/并购', mgmt: '高管变动', other: '其他',
+  };
+  const INTEL_CONF = { confidential: '机密', internal: '内部', public: '可公开' };
+  const INTEL_STATUS = { open: '待跟进', following: '跟进中', done: '已关闭', dropped: '已放弃' };
+
+  const sig = {
+    data: null, byCode: {}, loading: false, loadedAt: 0, error: '',
+    filters: { type: '', range: '30', q: '' },
+  };
+  const auth = { checked: false, backendDown: false, user: null, busy: false, msg: '' };
+  const intel = {
+    records: [], loaded: false, loading: false, error: '',
+    editingId: null, filters: { q: '', type: '', status: '' }, users: [], usersError: '',
+  };
+
+  /* ---------------- small helpers ---------------- */
+  function cstDate(offsetDays) {
+    const ms = Date.now() + 8 * 3600 * 1000 - (offsetDays || 0) * 86400000;
+    return new Date(ms).toISOString().slice(0, 10);
+  }
+  function shortDate(d) { return d ? String(d).slice(5) : ''; }
+  function byId(id) { return document.getElementById(id); }
+  function setHtml(id, html) { const el = byId(id); if (el) el.innerHTML = html; }
+  function intelTypeLabel(t) { return INTEL_TYPES[t] || t || '其他'; }
+  function confLabel(c) { return INTEL_CONF[c] || c || '内部'; }
+  function statusLabel(s) { return INTEL_STATUS[s] || s || '待跟进'; }
+  function eventTypeLabel(t) {
+    return (sig.data && sig.data.typeLabels && sig.data.typeLabels[t]) || TYPE_FALLBACK[t] || t;
+  }
+  function eventTypeShort(t) { return TYPE_SHORT[t] || eventTypeLabel(t); }
+  function polarityLabel(p) { return p > 0 ? '偏多' : p < 0 ? '偏空' : '中性'; }
+  function polarityCls(p) { return p > 0 ? 'up' : p < 0 ? 'down' : 'flat'; }
+  function eventUrl(code, art) { return `https://data.eastmoney.com/notices/detail/${code}/${art}.html`; }
+  function downloadBlob(name, blob) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  /* ============================================================================
+     Public signals
+     ========================================================================== */
+  async function loadSignals(force) {
+    if (sig.loading) return;
+    if (sig.data && !force && Date.now() - sig.loadedAt < 10 * 60 * 1000) return;
+    sig.loading = true;
+    try {
+      const res = await fetch('data/signals.json?v=' + Math.floor(Date.now() / 600000), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const j = await res.json();
+      if (!j || !j.byCode) throw new Error('数据格式异常');
+      sig.data = j; sig.byCode = j.byCode || {}; sig.loadedAt = Date.now(); sig.error = '';
+    } catch (e) {
+      sig.error = String((e && e.message) || e);
+    } finally {
+      sig.loading = false;
+      renderPublicEvents();
+      renderStockEvents();
+      if (window.SL_rerenderMarketTable) window.SL_rerenderMarketTable();
+    }
+  }
+
+  /* ---- helpers used by the market table (ashare.js) ---- */
+  window.SL_eventCell = function (code) {
+    const r = sig.byCode[code];
+    if (!r) return { html: '<span class="ev-none">—</span>', has: false, score: null, types: [], latest: '', n30: 0, n90: 0 };
+    const ts = (r.types && r.types.length) ? r.types : (r.events && r.events[0] ? [r.events[0].t] : []);
+    const tags = ts.slice(0, 2).map((t, i) => `<span class="ev-tag ev-${esc(t)}${i ? ' alt' : ''}">${esc(eventTypeShort(t))}</span>`).join('');
+    const sc = r.score;
+    const scls = sc >= 60 ? 'up' : sc <= 40 ? 'down' : '';
+    const title = `近 90 天公开事件 ${r.n90 || 0} 条 · 近 30 天 ${r.n30 || 0} 条 · 最新 ${r.latest || '—'} · 事件信号分 ${sc}（50 为中性；规则化公告提示，非涨跌预测）`;
+    return {
+      html: `<div class="ev-cell" title="${esc(title)}">${tags || '<span class="ev-none">—</span>'}<b class="ev-score ${scls}">${sc}</b></div>`,
+      has: true, score: sc, types: ts, latest: r.latest || '', n30: r.n30 || 0, n90: r.n90 || 0,
+    };
+  };
+  window.SL_hasEventType = function (code, type) {
+    const r = sig.byCode[code];
+    if (!r) return false;
+    if ((r.types || []).includes(type)) return true;
+    return (r.events || []).some((e) => e.t === type);
+  };
+  window.SL_eventScore = function (code) {
+    const r = sig.byCode[code];
+    return r && r.score != null ? r.score : null;
+  };
+
+  /* ---- public event feed (intel view) ---- */
+  function renderPublicEvents() {
+    const meta = byId('pubEventsMeta');
+    const box = byId('pubEventsBox');
+    if (!box) return;
+    if (sig.error && !sig.data) {
+      if (meta) meta.textContent = '公开事件数据加载失败';
+      box.innerHTML = `<div class="alert warn">公开事件数据加载失败：${esc(sig.error)}。请稍后刷新重试。</div>`;
+      return;
+    }
+    if (!sig.data) {
+      if (meta) meta.textContent = '正在加载公开事件数据…';
+      box.innerHTML = '<div class="mini-note">正在加载公开事件数据…</div>';
+      return;
+    }
+    const d = sig.data;
+    if (meta) {
+      meta.textContent = `公开公告事件 ${Number(d.count || 0).toLocaleString()} 条 · 覆盖 ${Number(d.covered || 0).toLocaleString()} 只 · 近 ${d.windowDays || 90} 天 · 生成于 ${d.generatedAt || '—'} · 来源：${d.source || '公开公告'}`;
+    }
+    const rangeDays = parseInt(sig.filters.range, 10) || 30;
+    const cutoff = cstDate(rangeDays - 1);
+    const q = sig.filters.q.trim().toLowerCase();
+    const type = sig.filters.type;
+    let list = (d.recent || []).filter((e) => {
+      if (e.d < cutoff) return false;
+      if (type && e.t !== type) return false;
+      if (q && !(String(e.c).includes(q) || String(e.n || '').toLowerCase().includes(q) || String(e.title || '').toLowerCase().includes(q))) return false;
+      return true;
+    });
+    if (!list.length) {
+      box.innerHTML = '<div class="mkt-empty">没有符合条件的事件，试试调整时间范围或类型。</div>';
+      return;
+    }
+    const total = list.length;
+    const shown = list.slice(0, 300);
+    box.innerHTML = `<div class="ev-feed-list">${shown.map((e) => `
+      <div class="ev-item">
+        <span class="ev-date">${esc(shortDate(e.d))}</span>
+        <span class="ev-tag ev-${esc(e.t)}">${esc(eventTypeLabel(e.t))}</span>
+        <span class="ev-pol ${polarityCls(e.p)}">${esc(polarityLabel(e.p))}</span>
+        <a class="ev-title" href="${esc(e.u || eventUrl(e.c, e.art))}" target="_blank" rel="noopener noreferrer">${esc(e.title)}</a>
+        <button class="ev-company" type="button" data-open-stock="${esc(e.c)}">${esc(e.n || '')} ${esc(e.c)}</button>
+      </div>`).join('')}</div>
+      <div class="mini-note" style="margin-top:6px">显示 ${shown.length} / ${total} 条（按时间倒序，最多展示 300 条；源文件仅保留最近 800 条用于事件流，个股事件时间线见个股页「事件与情报」）。事件信号由公开公告关键词规则生成，不是涨跌预测。</div>`;
+  }
+
+  /* ============================================================================
+     Auth + API client
+     ========================================================================== */
+  async function api(path, opts) {
+    const o = Object.assign({ credentials: 'same-origin', cache: 'no-store' }, opts || {});
+    if (o.body && typeof o.body !== 'string') {
+      o.headers = Object.assign({ 'content-type': 'application/json' }, o.headers || {});
+      o.body = JSON.stringify(o.body);
+    }
+    let res;
+    try { res = await fetch(path, o); }
+    catch (e) { return { ok: false, status: 0, data: null, network: true, error: '网络错误：' + ((e && e.message) || e) }; }
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) return { ok: false, status: res.status, data: null, notJson: true, error: '内部服务未连接（HTTP ' + res.status + '）' };
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    return { ok: res.ok, status: res.status, data, error: data && data.error ? data.error : (res.ok ? '' : 'HTTP ' + res.status) };
+  }
+
+  async function checkSession(force) {
+    if (auth.busy) return;
+    if (auth.checked && !force) return;
+    auth.busy = true;
+    try {
+      const r = await api('/api/me');
+      if (r.status === 0 || r.notJson) {
+        auth.backendDown = true; auth.user = null; auth.msg = '';
+      } else if (r.ok && r.data) {
+        auth.backendDown = false; auth.user = r.data.user || null;
+        auth.msg = r.data.needsSetup ? '尚未初始化管理员账号：请在 Netlify 环境变量设置 INTEL_ADMIN_PASSWORD 后重试。' : '';
+        if (auth.user) await loadIntel();
+      } else {
+        auth.backendDown = false; auth.user = null;
+      }
+    } finally {
+      auth.checked = true; auth.busy = false;
+      renderIntelView();
+      renderStockEvents();
+    }
+  }
+
+  async function login(username, password) {
+    auth.busy = true; auth.msg = '';
+    try {
+      const r = await api('/api/login', { method: 'POST', body: { username, password } });
+      if (r.ok && r.data && r.data.user) {
+        auth.backendDown = false; auth.user = r.data.user; auth.msg = '';
+        await loadIntel();
+        return { ok: true };
+      }
+      if (r.status === 503 && r.data && r.data.needsSetup) auth.msg = r.data.error || '尚未初始化管理员账号';
+      return { ok: false, error: r.error || '登录失败' };
+    } finally {
+      auth.busy = false;
+      auth.checked = true;
+      renderIntelView(); renderStockEvents();
+    }
+  }
+
+  async function logout() {
+    await api('/api/logout', { method: 'POST' });
+    auth.user = null; intel.records = []; intel.loaded = false; intel.editingId = null;
+    renderIntelView(); renderStockEvents();
+  }
+
+  /* ============================================================================
+     Internal intel API
+     ========================================================================== */
+  async function loadIntel() {
+    if (!auth.user) { intel.records = []; intel.loaded = false; return; }
+    intel.loading = true; intel.error = '';
+    try {
+      const r = await api('/api/intel');
+      if (r.status === 401) { auth.user = null; intel.records = []; }
+      else if (r.ok && r.data) { intel.records = Array.isArray(r.data.intel) ? r.data.intel : []; intel.loaded = true; }
+      else intel.error = r.error || '加载失败';
+      if (auth.user && auth.user.role === 'admin') await loadUsers();
+    } finally {
+      intel.loading = false;
+      renderIntelView(); renderStockEvents();
+    }
+  }
+
+  async function loadUsers() {
+    const r = await api('/api/users');
+    if (r.ok && r.data) { intel.users = r.data.users || []; intel.usersError = ''; }
+    else { intel.users = []; intel.usersError = r.error || '加载失败'; }
+  }
+
+  function formValues() {
+    const v = (id) => { const el = byId(id); return el ? String(el.value || '').trim() : ''; };
+    return {
+      company: v('intelCompany'), code: v('intelCode'), type: v('intelType'), roleTitle: v('intelRole'),
+      background: v('intelBackground'), level: v('intelLevel'), location: v('intelLocation'),
+      headcount: v('intelHeadcount'), stage: v('intelStage'), source: v('intelSource'),
+      confidentiality: v('intelConf'), status: v('intelStatus'), date: v('intelDate'), notes: v('intelNotes'),
+    };
+  }
+  function fillForm(rec) {
+    const set = (id, val) => { const el = byId(id); if (el) el.value = val == null ? '' : val; };
+    set('intelCompany', rec.company); set('intelCode', rec.code); set('intelType', rec.type || 'new_role');
+    set('intelRole', rec.roleTitle); set('intelBackground', rec.background); set('intelLevel', rec.level);
+    set('intelLocation', rec.location); set('intelHeadcount', rec.headcount); set('intelStage', rec.stage);
+    set('intelSource', rec.source); set('intelConf', rec.confidentiality || 'internal');
+    set('intelStatus', rec.status || 'open'); set('intelDate', rec.date);
+    set('intelNotes', rec.notes);
+  }
+  function resetForm() {
+    intel.editingId = null;
+    const form = byId('intelForm'); if (form) form.reset();
+    const set = (id, val) => { const el = byId(id); if (el) el.value = val; };
+    set('intelType', 'new_role'); set('intelConf', 'internal'); set('intelStatus', 'open'); set('intelDate', cstDate(0));
+    const title = byId('intelFormTitle'); if (title) title.textContent = '新增情报';
+    const btn = byId('intelSaveBtn'); if (btn) btn.textContent = '保存情报';
+    const cancel = byId('intelCancelBtn'); if (cancel) cancel.classList.add('hidden');
+    setFormMsg('', '');
+  }
+  function setFormMsg(text, kind) {
+    const el = byId('intelFormMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'intel-msg' + (kind ? ' ' + kind : '');
+  }
+  function prefillIntel(code, name) {
+    resetForm();
+    const c = byId('intelCode'); if (c) c.value = code || '';
+    const n = byId('intelCompany'); if (n) n.value = name || '';
+    const t = byId('intelType'); if (t) { const sel = Array.from(t.options).find((o) => o.value === 'expansion'); if (sel) t.value = 'expansion'; }
+  }
+
+  async function saveIntel() {
+    const vals = formValues();
+    if (!vals.company) { setFormMsg('请填写公司名称', 'bad'); const el = byId('intelCompany'); if (el) el.focus(); return; }
+    if (intel.editingId) vals.id = intel.editingId;
+    const btn = byId('intelSaveBtn'); if (btn) { btn.disabled = true; btn.textContent = '保存中…'; }
+    try {
+      const r = intel.editingId
+        ? await api('/api/intel', { method: 'PUT', body: vals })
+        : await api('/api/intel', { method: 'POST', body: vals });
+      if (r.status === 401) { auth.user = null; renderIntelView(); return; }
+      if (!r.ok) { setFormMsg(r.error || '保存失败', 'bad'); return; }
+      resetForm();
+      setFormMsg('已保存', 'ok');
+      await loadIntel();
+    } finally {
+      const b = byId('intelSaveBtn'); if (b) { b.disabled = false; b.textContent = intel.editingId ? '保存修改' : '保存情报'; }
+    }
+  }
+
+  async function deleteIntel(id) {
+    const rec = intel.records.find((r) => r.id === id);
+    if (!rec) return;
+    if (!window.confirm(`确认删除「${rec.company}${rec.roleTitle ? ' · ' + rec.roleTitle : ''}」这条情报？删除后无法恢复。`)) return;
+    const r = await api('/api/intel?id=' + encodeURIComponent(id), { method: 'DELETE' });
+    if (!r.ok) { window.alert(r.error || '删除失败'); return; }
+    if (intel.editingId === id) resetForm();
+    await loadIntel();
+  }
+
+  /* ---------------- rendering: public events already above ---------------- */
+
+  /* ---------------- rendering: intel view ---------------- */
+  function renderIntelView() {
+    const notice = byId('intelNotice');
+    const authBox = byId('intelAuthBox');
+    const appBox = byId('intelApp');
+    const userBox = byId('intelUserBox');
+    if (!notice || !authBox || !appBox) return;
+    renderPublicEvents();
+
+    if (!auth.checked) {
+      notice.textContent = '正在检查登录状态…';
+      authBox.classList.add('hidden'); appBox.classList.add('hidden');
+      if (userBox) userBox.classList.add('hidden');
+      return;
+    }
+    if (auth.backendDown) {
+      notice.innerHTML = '<span class="warn">内部服务未连接</span>：未检测到 /api 后端（可能尚未部署 Netlify Functions，或正在用纯静态服务器预览）。部署到 Netlify 后可用；本地预览请运行 <code>node scripts/intel_dev.mjs</code>。';
+      authBox.classList.add('hidden'); appBox.classList.add('hidden');
+      if (userBox) userBox.classList.add('hidden');
+      return;
+    }
+    if (!auth.user) {
+      notice.textContent = '内部情报台仅内部人员登录后可见；所有情报仅保存在服务端，不写入公开仓库，也不参与任何模型或股价预测。';
+      if (auth.msg) notice.innerHTML += ` <span class="warn">${esc(auth.msg)}</span>`;
+      authBox.classList.remove('hidden'); appBox.classList.add('hidden');
+      if (userBox) userBox.classList.add('hidden');
+      renderIntelList(); // keep hidden app updated anyway
+      return;
+    }
+    // logged in
+    authBox.classList.add('hidden'); appBox.classList.remove('hidden');
+    notice.textContent = `已登录 · 当前共 ${intel.records.length} 条内部情报${intel.loading ? '（同步中…）' : ''}。内部情报仅用于 BD / 人才地图，不参与模型预测。`;
+    if (userBox) {
+      userBox.classList.remove('hidden');
+      userBox.innerHTML = `<span class="intel-who">${esc(auth.user.displayName || auth.user.username)} <small>@${esc(auth.user.username)} · ${auth.user.role === 'admin' ? '管理员' : '成员'}</small></span>
+        <button class="btn tiny" type="button" data-intel-action="pw-toggle">修改密码</button>
+        <button class="btn tiny" type="button" data-intel-action="logout">退出登录</button>`;
+    }
+    renderIntelList();
+    renderIntelAdmin();
+  }
+
+  function filteredIntel() {
+    const q = intel.filters.q.trim().toLowerCase();
+    return intel.records.filter((r) => {
+      if (intel.filters.type && r.type !== intel.filters.type) return false;
+      if (intel.filters.status && r.status !== intel.filters.status) return false;
+      if (q) {
+        const hay = [r.company, r.code, r.roleTitle, r.background, r.stage, r.source, r.notes, r.location].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderIntelList() {
+    const box = byId('intelList');
+    if (!box) return;
+    if (intel.loading && !intel.loaded) { box.innerHTML = '<div class="mini-note">正在加载内部情报…</div>'; return; }
+    if (intel.error) { box.innerHTML = `<div class="alert warn">加载失败：${esc(intel.error)}</div>`; return; }
+    if (!intel.records.length) {
+      box.innerHTML = '<div class="mkt-empty">还没有内部情报记录。用左侧表单录入第一条（例如「客户告知：新生产基地即将建成，需多肽背景厂长」）。</div>';
+      return;
+    }
+    const arr = filteredIntel();
+    if (!arr.length) { box.innerHTML = '<div class="mkt-empty">没有符合筛选条件的情报。</div>'; return; }
+    const canDel = (r) => auth.user && (auth.user.role === 'admin' || r.createdBy === auth.user.username);
+    box.innerHTML = `<div class="intel-count">共 ${arr.length} 条（全部 ${intel.records.length} 条）</div>` + arr.map((r) => `
+      <div class="intel-card" data-intel-id="${esc(r.id)}">
+        <div class="ic-head">
+          <div class="ic-title">
+            <b>${esc(r.company)}</b>
+            ${r.code ? `<span class="code">${esc(r.code)}</span>` : ''}
+            <span class="intel-badge type-${esc(r.type)}">${esc(intelTypeLabel(r.type))}</span>
+            <span class="intel-badge st-${esc(r.status)}">${esc(statusLabel(r.status))}</span>
+            <span class="intel-badge conf-${esc(r.confidentiality)}">${esc(confLabel(r.confidentiality))}</span>
+          </div>
+          <div class="ic-actions">
+            ${r.code ? `<button class="btn tiny" type="button" data-intel-open="${esc(r.code)}">看行情</button>` : ''}
+            <button class="btn tiny" type="button" data-intel-edit="${esc(r.id)}">编辑</button>
+            ${canDel(r) ? `<button class="btn tiny danger" type="button" data-intel-del="${esc(r.id)}">删除</button>` : ''}
+          </div>
+        </div>
+        <div class="ic-body">
+          ${r.roleTitle ? `<div class="ic-line"><span>岗位</span><b>${esc(r.roleTitle)}</b></div>` : ''}
+          ${r.background ? `<div class="ic-line"><span>背景要求</span><b>${esc(r.background)}</b></div>` : ''}
+          <div class="ic-tags">
+            ${r.level ? `<span>级别：${esc(r.level)}</span>` : ''}
+            ${r.location ? `<span>地点：${esc(r.location)}</span>` : ''}
+            ${r.headcount ? `<span>人数：${esc(r.headcount)}</span>` : ''}
+            ${r.date ? `<span>日期：${esc(r.date)}</span>` : ''}
+          </div>
+          ${r.stage ? `<div class="ic-line"><span>进展阶段</span><b>${esc(r.stage)}</b></div>` : ''}
+          ${r.source ? `<div class="ic-line"><span>来源</span><b>${esc(r.source)}</b></div>` : ''}
+          ${r.notes ? `<div class="ic-notes">${esc(r.notes)}</div>` : ''}
+        </div>
+        <div class="ic-foot">录入：${esc(r.createdByName || r.createdBy || '—')} · ${esc((r.createdAt || '').replace('T', ' ').slice(0, 16))}${r.updatedAt && r.updatedAt !== r.createdAt ? ' · 更新 ' + esc((r.updatedBy || '') + ' ' + String(r.updatedAt).replace('T', ' ').slice(0, 16)) : ''}</div>
+      </div>`).join('');
+  }
+
+  function renderIntelAdmin() {
+    const box = byId('intelAdminBox');
+    if (!box) return;
+    const pwBox = byId('intelPwBox');
+    if (pwBox && auth.user && auth.user.role !== 'admin') pwBox.classList.add('hidden');
+    if (!auth.user || auth.user.role !== 'admin') { box.innerHTML = ''; return; }
+    const users = intel.users || [];
+    box.innerHTML = `
+      <div class="intel-admin-grid">
+        <div>
+          <h4>账号管理 <span class="sub" style="font-weight:400">（仅管理员可见 · 每人独立账号，便于记录谁录入的）</span></h4>
+          ${intel.usersError ? `<div class="alert warn">${esc(intel.usersError)}</div>` : ''}
+          <div class="intel-user-list">
+            ${users.map((u) => `<div class="intel-user-row"><b>${esc(u.displayName || u.username)}</b> <span class="code">@${esc(u.username)}</span> <span class="intel-badge ${u.role === 'admin' ? 'type-mgmt' : ''}">${u.role === 'admin' ? '管理员' : '成员'}</span>
+              ${u.username === auth.user.username ? '<span class="sub">（当前）</span>' : `<button class="btn tiny danger" type="button" data-user-del="${esc(u.username)}">删除</button>`}</div>`).join('') || '<div class="mini-note">暂无账号</div>'}
+          </div>
+        </div>
+        <div>
+          <h4>添加账号</h4>
+          <div class="intel-user-form">
+            <input id="newUserName" type="text" placeholder="用户名（小写字母/数字）" autocomplete="off">
+            <input id="newDisplayName" type="text" placeholder="显示名（如 Lily）" autocomplete="off">
+            <input id="newUserPass" type="password" placeholder="初始密码（至少 6 位）" autocomplete="new-password">
+            <select id="newUserRole"><option value="member">成员</option><option value="admin">管理员</option></select>
+            <button class="btn teal tiny" type="button" id="addUserBtn">添加账号</button>
+          </div>
+          <div class="intel-msg" id="userAdminMsg"></div>
+        </div>
+      </div>`;
+  }
+
+  function renderStockIntel(code, box) {
+    if (!box) return;
+    if (!auth.checked) { box.innerHTML = '<div class="mini-note">正在检查登录状态…</div>'; return; }
+    if (auth.backendDown) { box.innerHTML = '<div class="mini-note">内部服务未连接（未检测到 /api 后端）。部署到 Netlify 后可用。</div>'; return; }
+    if (!auth.user) {
+      box.innerHTML = `<div class="mini-note">内部情报仅登录后可见。<button class="btn tiny" type="button" data-goto-intel="1" style="margin-left:6px">去登录 / 录入</button></div>`;
+      return;
+    }
+    const recs = intel.records.filter((r) => r.code === code);
+    const addBtn = `<button class="btn tiny" type="button" data-intel-prefill="${esc(code)}" style="margin-left:6px">+ 为本公司录入情报</button>`;
+    if (!recs.length) {
+      box.innerHTML = `<div class="mini-note">暂无关联本公司的内部情报。${addBtn}</div>`;
+      return;
+    }
+    box.innerHTML = `<div class="intel-stock-list">${recs.map((r) => `
+      <div class="intel-card compact">
+        <div class="ic-head">
+          <div class="ic-title"><span class="intel-badge type-${esc(r.type)}">${esc(intelTypeLabel(r.type))}</span>
+            <span class="intel-badge st-${esc(r.status)}">${esc(statusLabel(r.status))}</span>
+            <span class="intel-badge conf-${esc(r.confidentiality)}">${esc(confLabel(r.confidentiality))}</span>
+            ${r.roleTitle ? `<b>${esc(r.roleTitle)}</b>` : ''}</div>
+          <div class="ic-actions"><button class="btn tiny" type="button" data-goto-intel="1">在情报台打开</button></div>
+        </div>
+        <div class="ic-body">
+          ${r.background ? `<div class="ic-line"><span>背景要求</span><b>${esc(r.background)}</b></div>` : ''}
+          ${r.stage ? `<div class="ic-line"><span>进展阶段</span><b>${esc(r.stage)}</b></div>` : ''}
+          ${r.notes ? `<div class="ic-notes">${esc(r.notes)}</div>` : ''}
+        </div>
+        <div class="ic-foot">${esc(r.date || '')} · 录入：${esc(r.createdByName || r.createdBy || '—')}</div>
+      </div>`).join('')}</div>
+      <div style="margin-top:6px">${addBtn} <span class="mini-note">仅内部可见 · 不参与模型预测</span></div>`;
+  }
+
+  /* ---------------- stock page: events & intel tab ---------------- */
+  function renderStockEvents() {
+    const box = byId('stockEventsBox');
+    if (!box) return;
+    const badge = byId('stockEventBadge');
+    const intelBox = byId('stockIntelBox');
+    const code = state.source === 'ashare' ? String(state.code || '') : '';
+    if (!code) {
+      box.innerHTML = '<div class="mini-note">加载 A 股实时标的后，这里显示该公司的公开公告事件时间线（来自 data/signals.json）；未公开的内部消息请录入内部情报台账，且不会用于模型预测。</div>';
+      if (badge) { badge.textContent = '—'; badge.className = 'badge'; }
+      if (intelBox) intelBox.innerHTML = '<div class="mini-note">当前不是 A 股标的。内部情报可在「事件与情报」视图查看。</div>';
+      return;
+    }
+    if (sig.error && !sig.data) {
+      box.innerHTML = `<div class="alert warn">公开事件数据加载失败：${esc(sig.error)}。请稍后刷新。</div>`;
+      return;
+    }
+    if (!sig.data) {
+      box.innerHTML = '<div class="mini-note">正在加载公开事件数据…</div>';
+      return;
+    }
+    const r = sig.byCode[code];
+    if (badge) {
+      if (r) {
+        badge.className = 'badge ' + (r.score >= 60 ? 'ok' : r.score <= 40 ? 'bad' : 'warn');
+        badge.textContent = `事件信号 ${r.score} · 近 30 天 ${r.n30} 条`;
+      } else { badge.className = 'badge'; badge.textContent = '近 90 天无匹配事件'; }
+    }
+    if (!r || !r.events || !r.events.length) {
+      box.innerHTML = `<div class="mini-note">近 ${sig.data.windowDays || 90} 天的公开公告中未匹配到该公司的关键词事件（仅统计规则命中的重大公告，不代表公司没有其他公告；新股/更名/停牌期间也可能缺失）。</div>`;
+    } else {
+      const typeChips = (r.types || []).map((t) => `<span class="ev-tag ev-${esc(t)}">${esc(eventTypeLabel(t))}</span>`).join(' ');
+      box.innerHTML = `
+        <div class="ev-summary">
+          <div class="ev-sum-main"><b class="ev-big ${r.score >= 60 ? 'up' : r.score <= 40 ? 'down' : ''}">${r.score}</b><span>/100 事件信号分（50=中性）</span></div>
+          <div class="ev-sum-meta">近 30 天 ${r.n30} 条 · 窗口内 ${r.n90} 条 · 最新 ${esc(r.latest || '—')}<div class="ev-sum-types">${typeChips}</div></div>
+        </div>
+        <div class="ev-timeline">
+          ${r.events.map((e) => `
+            <div class="ev-tl-item">
+              <span class="ev-tl-date">${esc(e.d || '')}</span>
+              <span class="ev-tag ev-${esc(e.t)}">${esc(eventTypeLabel(e.t))}</span>
+              <span class="ev-pol ${polarityCls(e.p)}">${esc(polarityLabel(e.p))}${e.s >= 3 ? ' · 强' : ''}</span>
+              <a class="ev-title" href="${esc(e.u || eventUrl(code, e.art))}" target="_blank" rel="noopener noreferrer">${esc(e.title)}</a>
+            </div>`).join('')}
+        </div>
+        <div class="mini-note">事件信号分由近 ${sig.data.windowDays || 90} 天公开公告按「类型 × 极性 × 强度 × 30 日时间衰减」规则加权（同公司同类型同日只取最强一条），仅为公告提示，<b>不是涨跌预测</b>；未公开信息不参与。数据生成于 ${esc(sig.data.generatedAt || '—')}。</div>`;
+    }
+    renderStockIntel(code, intelBox);
+  }
+  window.SL_renderStockEvents = renderStockEvents;
+
+  /* ---------------- intel view events & boot ---------------- */
+  window.SL_onIntelView = function () {
+    loadSignals();
+    renderPublicEvents();
+    checkSession();
+    renderIntelView();
+  };
+  window.SL_onStockLoaded = function () {
+    if (state.tab === 'events') window.SL_renderStockEvents();
+  };
+
+  function setUserAdminMsg(text, kind) {
+    const el = byId('userAdminMsg');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'intel-msg' + (kind ? ' ' + kind : '');
+  }
+
+  async function addUser() {
+    const username = (byId('newUserName') || {}).value || '';
+    const displayName = (byId('newDisplayName') || {}).value || '';
+    const password = (byId('newUserPass') || {}).value || '';
+    const role = (byId('newUserRole') || {}).value || 'member';
+    const r = await api('/api/users', { method: 'POST', body: { username: username.trim().toLowerCase(), displayName: displayName.trim(), password, role } });
+    if (!r.ok) { setUserAdminMsg(r.error || '添加失败', 'bad'); return; }
+    setUserAdminMsg(`已添加账号 ${r.data.user.username}`, 'ok');
+    await loadUsers();
+    renderIntelView();
+    // keep the just-typed message visible after re-render of admin box
+    setUserAdminMsg(`已添加账号 ${r.data.user.username}`, 'ok');
+  }
+
+  async function delUser(username) {
+    if (!window.confirm(`确认删除账号 @${username}？`)) return;
+    const r = await api('/api/users?username=' + encodeURIComponent(username), { method: 'DELETE' });
+    if (!r.ok) { window.alert(r.error || '删除失败'); return; }
+    await loadUsers();
+    renderIntelView();
+  }
+
+  async function changePassword() {
+    const oldP = (byId('pwOld') || {}).value || '';
+    const newP = (byId('pwNew') || {}).value || '';
+    const newP2 = (byId('pwNew2') || {}).value || '';
+    const msg = byId('pwMsg');
+    const say = (t, ok) => { if (msg) { msg.textContent = t; msg.className = 'intel-msg ' + (ok ? 'ok' : 'bad'); } };
+    if (newP.length < 6) { say('新密码至少 6 位', false); return; }
+    if (newP !== newP2) { say('两次输入的新密码不一致', false); return; }
+    const r = await api('/api/password', { method: 'POST', body: { oldPassword: oldP, newPassword: newP } });
+    if (!r.ok) { say(r.error || '修改失败', false); return; }
+    say('密码已修改', true);
+    ['pwOld', 'pwNew', 'pwNew2'].forEach((id) => { const el = byId(id); if (el) el.value = ''; });
+  }
+
+  function exportCSV() {
+    const arr = filteredIntel();
+    if (!arr.length) { window.alert('当前没有可导出的情报。'); return; }
+    const rows = [['id', 'company', 'code', 'type', 'role_title', 'background', 'level', 'location', 'headcount', 'stage', 'source', 'confidentiality', 'status', 'date', 'notes', 'created_by', 'created_at', 'updated_at', 'updated_by']];
+    arr.forEach((r) => rows.push([r.id, r.company, r.code, r.type, r.roleTitle, r.background, r.level, r.location, r.headcount, r.stage, r.source, r.confidentiality, r.status, r.date, r.notes, r.createdBy, r.createdAt, r.updatedAt, r.updatedBy]));
+    downloadCSV(`stocklens_intel_${cstDate(0)}.csv`, rows);
+  }
+  function exportJSON() {
+    const arr = filteredIntel();
+    if (!arr.length) { window.alert('当前没有可导出的情报。'); return; }
+    const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), intel: arr }, null, 2)], { type: 'application/json' });
+    downloadBlob(`stocklens_intel_${cstDate(0)}.json`, blob);
+  }
+  async function importJSON(file) {
+    try {
+      const text = await file.text();
+      const j = JSON.parse(text);
+      const arr = Array.isArray(j) ? j : (Array.isArray(j.intel) ? j.intel : []);
+      if (!arr.length) { window.alert('文件中没有情报记录。'); return; }
+      if (!window.confirm(`将导入 ${arr.length} 条情报（作为新记录添加，不会覆盖现有记录）。继续？`)) return;
+      let ok = 0, fail = 0;
+      for (const item of arr) {
+        const body = {};
+        ['company', 'code', 'type', 'roleTitle', 'background', 'level', 'location', 'headcount', 'stage', 'source', 'confidentiality', 'status', 'date', 'notes'].forEach((k) => { if (item[k] != null) body[k] = item[k]; });
+        if (!body.company || !body.type) { fail++; continue; }
+        const r = await api('/api/intel', { method: 'POST', body });
+        if (r.ok) ok++; else fail++;
+      }
+      window.alert(`导入完成：成功 ${ok} 条，失败 ${fail} 条。`);
+      await loadIntel();
+    } catch (e) {
+      window.alert('导入失败：' + ((e && e.message) || e));
+    }
+  }
+
+  /* ---------------- bindings ---------------- */
+  function bindIntelUI() {
+    const view = byId('intelView');
+    if (!view) return;
+
+    // login form
+    const loginForm = byId('intelLoginForm');
+    if (loginForm) {
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const u = (byId('intelLoginUser') || {}).value || '';
+        const p = (byId('intelLoginPass') || {}).value || '';
+        const msg = byId('intelLoginMsg');
+        if (msg) { msg.textContent = ''; msg.className = 'intel-msg'; }
+        if (!u.trim() || !p) { if (msg) { msg.textContent = '请输入用户名和密码'; msg.className = 'intel-msg bad'; } return; }
+        const btn = byId('intelLoginBtn');
+        if (btn) { btn.disabled = true; btn.textContent = '登录中…'; }
+        const r = await login(u.trim(), p);
+        if (btn) { btn.disabled = false; btn.textContent = '登录'; }
+        if (!r.ok) { if (msg) { msg.textContent = r.error || '登录失败'; msg.className = 'intel-msg bad'; } return; }
+        const pass = byId('intelLoginPass'); if (pass) pass.value = '';
+        resetForm();
+      });
+    }
+
+    // public event filters
+    const pubSearch = byId('pubEventSearch');
+    if (pubSearch) {
+      let t = null;
+      pubSearch.addEventListener('input', (e) => {
+        clearTimeout(t);
+        t = setTimeout(() => { sig.filters.q = e.target.value; renderPublicEvents(); }, 180);
+      });
+    }
+    const pubType = byId('pubEventType');
+    if (pubType) {
+      pubType.innerHTML = '<option value="">全部事件类型</option>' + TYPE_ORDER.map((t) => `<option value="${t}">${esc(TYPE_FALLBACK[t])}</option>`).join('');
+      pubType.addEventListener('change', (e) => { sig.filters.type = e.target.value; renderPublicEvents(); });
+    }
+    const pubRange = byId('pubEventRange');
+    if (pubRange) pubRange.addEventListener('change', (e) => { sig.filters.range = e.target.value; renderPublicEvents(); });
+
+    // intel filters
+    const iSearch = byId('intelSearch');
+    if (iSearch) {
+      let t = null;
+      iSearch.addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => { intel.filters.q = e.target.value; renderIntelList(); }, 160); });
+    }
+    const iType = byId('intelTypeFilter');
+    if (iType) {
+      iType.innerHTML = '<option value="">全部类型</option>' + Object.keys(INTEL_TYPES).map((k) => `<option value="${k}">${esc(INTEL_TYPES[k])}</option>`).join('');
+      iType.addEventListener('change', (e) => { intel.filters.type = e.target.value; renderIntelList(); });
+    }
+    const iStatus = byId('intelStatusFilter');
+    if (iStatus) {
+      iStatus.innerHTML = '<option value="">全部状态</option>' + Object.keys(INTEL_STATUS).map((k) => `<option value="${k}">${esc(INTEL_STATUS[k])}</option>`).join('');
+      iStatus.addEventListener('change', (e) => { intel.filters.status = e.target.value; renderIntelList(); });
+    }
+
+    // intel form
+    const form = byId('intelForm');
+    if (form) {
+      form.addEventListener('submit', (e) => { e.preventDefault(); saveIntel(); });
+      const cancel = byId('intelCancelBtn');
+      if (cancel) cancel.addEventListener('click', resetForm);
+    }
+    const importInput = byId('intelImportFile');
+    const importBtn = byId('intelImportBtn');
+    if (importBtn && importInput) {
+      importBtn.addEventListener('click', () => importInput.click());
+      importInput.addEventListener('change', async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (f) await importJSON(f);
+        e.target.value = '';
+      });
+    }
+
+    // delegated clicks inside intel view
+    view.addEventListener('click', (e) => {
+      const openStock = e.target.closest('[data-open-stock]');
+      if (openStock) { window.SL_openStock(openStock.dataset.openStock); return; }
+      const goto = e.target.closest('[data-goto-intel]');
+      if (goto) { if (window.SL_setView) window.SL_setView('intel'); const lu = byId('intelLoginUser'); if (lu && !auth.user) lu.focus(); return; }
+      const prefill = e.target.closest('[data-intel-prefill]');
+      if (prefill) {
+        const code = prefill.dataset.intelPrefill;
+        let name = '';
+        try { if (window.SL_stockName) name = window.SL_stockName(code) || ''; } catch (err) { /* ignore */ }
+        prefillIntel(code, name);
+        if (window.SL_setView) window.SL_setView('intel');
+        const f = byId('intelRole'); if (f) f.focus();
+        return;
+      }
+      const act = e.target.closest('[data-intel-action]');
+      if (act) {
+        const a = act.dataset.intelAction;
+        if (a === 'logout') { logout(); return; }
+        if (a === 'pw-toggle') {
+          const pw = byId('intelPwBox'); if (pw) pw.classList.toggle('hidden');
+          return;
+        }
+      }
+      const edit = e.target.closest('[data-intel-edit]');
+      if (edit) {
+        const rec = intel.records.find((r) => r.id === edit.dataset.intelEdit);
+        if (!rec) return;
+        intel.editingId = rec.id; fillForm(rec);
+        const title = byId('intelFormTitle'); if (title) title.textContent = '编辑情报';
+        const btn = byId('intelSaveBtn'); if (btn) btn.textContent = '保存修改';
+        const cancel = byId('intelCancelBtn'); if (cancel) cancel.classList.remove('hidden');
+        setFormMsg('', '');
+        const formEl = byId('intelForm'); if (formEl && formEl.scrollIntoView) formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      const del = e.target.closest('[data-intel-del]');
+      if (del) { deleteIntel(del.dataset.intelDel); return; }
+      const openCode = e.target.closest('[data-intel-open]');
+      if (openCode) { window.SL_openStock(openCode.dataset.intelOpen); return; }
+      const userDel = e.target.closest('[data-user-del]');
+      if (userDel) { delUser(userDel.dataset.userDel); return; }
+      if (e.target.closest('#addUserBtn')) { addUser(); return; }
+      if (e.target.closest('#intelPwSubmit')) { changePassword(); return; }
+      if (e.target.closest('#intelExportCsv')) { exportCSV(); return; }
+      if (e.target.closest('#intelExportJson')) { exportJSON(); return; }
+    });
+  }
+
+  window.SL_initIntel = function () {
+    bindIntelUI();
+    loadSignals();
+    checkSession();
+  };
+
+  // Expose a few helpers for other modules / tests
+  window.SL_intel = {
+    state: { sig, auth, intel },
+    loadSignals, checkSession, loadIntel,
+  };
 })();
 </script>
 </body>

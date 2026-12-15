@@ -1,0 +1,12 @@
+{
+  "name": "stocklens-ai",
+  "private": true,
+  "type": "module",
+  "description": "StockLens AI · A-share live analytics + internal intelligence workbench (Netlify Functions + Blobs)",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  },
+  "scripts": {
+    "intel:dev": "node scripts/intel_dev.mjs"
+  }
+}
