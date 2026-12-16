@@ -1,6 +1,6 @@
-# StockLens AI · A 股全盘实时 · 事件信号 · 趋势与风险分析
+# StockLens AI · A 股 / 港股 / 美股 全盘实时 · 事件信号 · 趋势与风险分析
 
-免费直连 A 股全市场行情的分析页面 + 内部情报工作台：**全盘实时快照 · 市场广度 · 行业板块 · 涨停池 · 个股分时与 nowcast · 多周期趋势 · Walk-forward 模型与样本外回测 · 公开公告事件信号 · 仅内部登录的情报台账**。公开行情无需 API Key；内部情报通过 Netlify Functions + Netlify Blobs 多设备同步。
+免费直连全球全市场行情的分析页面 + 内部情报工作台：**A 股 / 港股 / 美股 全盘实时快照 · 市场广度 · 行业板块 · 涨停池 · 个股分时与 nowcast · 多周期趋势 · Walk-forward 模型与样本外回测 · 公开公告事件信号 · 仅内部登录的情报台账**。公开行情无需 API Key；内部情报通过 Netlify Functions + Netlify Blobs 多设备同步。
 
 - 线上地址（旧）：https://remsey-zhao.github.io/stocklens-ai/
 - Netlify 部署后地址：以 Netlify 分配的域名 / 自定义域名为准
@@ -8,7 +8,10 @@
 
 ## 功能
 
-### 1. A 股全盘实时（默认视图）
+### 1. 全球全盘实时（默认视图：A 股 / 港股 / 美股 三市场切换）
+- **市场切换**：顶部切换 **A 股（5,582 只）/ 港股（2,785 只）/ 美股（5,873 只）**，各市场独立状态与指标；交易时段自动轮询，非交易时段停止并保留快照。
+- **港股 / 美股实时视图**：指数条（恒生指数 / 恒生科技 / 国企指数；道琼斯 / 纳斯达克 / 标普 500 / 纳指 100）、市场广度与情绪、领涨股 Top6、全盘表格（搜索 / 排序：涨跌幅·成交额·成交量·总市值·换手·振幅·盘面强度分·模型趋势评分；筛选：自选 / 涨超 5% / 跌超 5% / 成交额 > 1 亿 / 换手 > 2% / 模型看多；分页 / CSV 导出）；大盘趋势分别用恒生指数与标普 500（SPY 代理）判断。
+- **A 股全盘实时**（`#marketA`，保持不变）：
 - **全盘快照**：约 5,500+ 只 A 股（沪深主板 / 创业板 / 科创板 / 北交所）实时行情表，支持搜索、行业筛选、排序（涨跌幅 / 成交额 / 量比 / 换手 / 主力净流入 / 60 日涨跌 / 盘面强度分 / 模型趋势评分 / 事件信号分）、快捷筛选与**事件类型筛选**（近 30 天有事件、近 90 天有事件、产能扩张、研发管线、订单中标、资本运作、高管变动、业绩、风险提示）。
 - **事件信号列**：显示公开公告事件的类型标签与「事件信号分（0–100，50=中性）」，悬停可看近 30/90 天事件数与最新事件日期。
 - **市场广度与情绪**：上涨 / 下跌 / 平盘家数、涨停 / 跌停（含东财涨停池）、涨跌幅中位数、两市成交额、涨跌分布、触板未封、规则化情绪温度（0–100）。
@@ -18,8 +21,10 @@
 - **每日模型列**：`data/screener.json` 提供每只股票的「趋势评分（0–100）」「P(5 日成本后上涨)」「OOS AUC」「多周期趋势 / 相对强弱」，并支持「模型看多」筛选。
 - **自选股**：星标保存在浏览器 localStorage；**CSV 导出**当前筛选结果（含事件信号字段）。
 
-### 2. 个股深度分析
-- 左侧「A股实时」输入 6 位代码（600519 / 000001 / 300750 / 688981…）即可加载：实时报价 + 前复权日线 + 分时。
+### 2. 个股深度分析（A 股 / 港股 / 美股 统一输入，免 Key）
+- 左侧「A/港/美股实时」**一个输入框自动识别市场**：A 股 6 位（600519）、港股 4–5 位或 `.HK`（00700 / 0700.HK）、美股 ticker（AAPL / NVDA / BRK.B）。
+  - 港股 / 美股：实时报价（东财 → 腾讯）、前复权日线（东财 → 腾讯，美股再兜底新浪 JSONP，约 640 根）、分时（港股：东财 / 腾讯，1 分钟 241 点；美股：东财 trends2 稀疏时自动忽略，可用 Twelve Data 备用）；盘中同样用最新价重算指标与概率（nowcast）；相对强弱基准：港股→恒生指数、美股→标普 500；非 A 股不启用「一字涨停不可买」规则。
+  - 「事件与情报」tab 的公开公告事件目前只覆盖 A 股，港美股会显示说明；内部情报仍按代码关联。
 - **盘中分时** tab：1 分钟分时（241 点）+ 均价 VWAP + 昨收线 + 成交量；盘中状态（量比、换手、振幅、日内区间位置、5 分钟动量、相对 VWAP 偏离）；**盘中 nowcast**（用最新价临时替换今日收盘价重算特征与概率：「若现在收盘，P(涨)=xx%」，15:00 后以收盘数据为准）。
 - **事件与情报** tab：公开事件时间线（日期、类型、偏多/偏空、公告链接、事件信号分）；下方显示关联该公司的**内部情报**（仅登录后可见，不参与模型）。
 - **多周期趋势**：日 / 周 / 月趋势共振 + 相对沪深 300 强弱（20 / 60 日）。
@@ -44,6 +49,10 @@
 | 涨停 / 跌停池 | `push2ex.eastmoney.com/getTopicZTPool` / `getTopicDTPool` | 广度中用涨跌停规则近似计算 |
 | 行业板块 | `push2.eastmoney.com/api/qt/clist/get?fs=m:90+t:2` | 备用源无行业板块（接口恢复后自动显示） |
 | 公开公告事件 | `np-anotice-stock.eastmoney.com/api/security/ann`（按日期分块分页，带限速） | 巨潮资讯 `www.cninfo.com.cn/new/hisAnnouncement/query`（按天分页，自动降速重试） |
+| 港股 / 美股实时快照与指数 | 腾讯行情 `qt.gtimg.cn/q=hk00700,...` / `q=usAAPL,...`（按 `data/universe_hk.json` / `universe_us.json` 批量 150 只/次，GBK 解码） | 无（腾讯批量为主源；单只报价可回退东财 `secid=116.00700` / `105.AAPL`） |
+| 港股 / 美股日 K | 东财 `push2his`（`secid=116.xxxxx` / `105.AAPL` 等，可达时优先，全历史） | 腾讯 `fqkline`（`hk00700` / `usAAPL.OQ`，约 640 根，域名 `proxy.finance.qq.com` → `web.ifzq.gtimg.cn`）；美股再兜底新浪 JSONP `US_MinKService.getDailyK` |
+| 港股 / 美股分时 | 东财 `trends2`（港股 / 美股 `secid`） | 港股：腾讯 `minute/query?code=hk00700`；美股：暂不可用（可用 Twelve Data 备用 Key） |
+| 港股 / 美股 universe 与重点池模型 | `data/universe_hk.json`（HKEX 清单，剔除窝轮/牛熊证/ETF/人民币柜台/04xxxx T 证券）、`data/universe_us.json`（Nasdaq Trader 清单，剔除 ETF/权证/优先股等）；`screener_hk.json`（市值前 120）、`screener_us.json`（市值前 600） | `scripts/global_scan.py` 每日刷新（腾讯快照选池 + 日线扫描） |
 
 **说明**：这些是公开但非官方文档接口，可能延迟、限流或调整字段；页面会自动多源回退并在顶部提示当前数据源与缺失字段。若东方财富不可达，全盘表格中的「主力净流入 / 60 日涨跌 / 5 分钟涨跌 / 行业」显示 —，其余字段（最新价、涨跌幅、量比、换手、振幅、成交额、盘面强度分）正常可用。
 
@@ -124,7 +133,7 @@ INTEL_ADMIN_PASSWORD=yourpass PORT=8899 node scripts/intel_dev.mjs
   mkdir -p .github/workflows && cp scripts/daily-workflow.yml .github/workflows/daily.yml
   git add .github/workflows/daily.yml && git commit -m "Enable daily A-share scan" && git push
   ```
-  启用后每个工作日 15:20（北京时间）自动运行 `scripts/daily_scan.py`（模型数据）与 `scripts/signals_scan.py`（公开事件信号），刷新 `data/universe.json`、`data/screener.json`、`data/signals.json`，归档 `data/history/{tradeDate}.json` 并提交；Netlify 连接仓库后会自动重新部署。
+  启用后每个工作日 15:20（北京时间）自动运行 `scripts/daily_scan.py`（A 股模型数据）、`scripts/signals_scan.py`（公开事件信号）与 `scripts/global_scan.py`（港股 / 美股 universe + 重点池模型），刷新 `data/` 下对应 JSON，归档 `data/history/{tradeDate}.json` 并提交；Netlify 连接仓库后会自动重新部署。
 - 也可本地手动运行：
 
 ```bash
@@ -133,6 +142,9 @@ python scripts/daily_scan.py --universe-only      # 只刷新股票代码表（�
 python scripts/daily_scan.py --workers 8          # 全盘模型扫描（约 15–35 分钟，视接口速度）
 python scripts/daily_scan.py --limit 30           # 小样本冒烟测试
 python scripts/signals_scan.py --days 90 --rate 4 --workers 4 --cache-dir /tmp/sl_signals_cache   # 公开公告事件信号
+python scripts/global_scan.py --universe-only    # 只刷新港股/美股代码表（universe_hk/us.json）
+python scripts/global_scan.py --hk-pool 10 --us-pool 20   # 小样本测试
+python scripts/global_scan.py                    # 港股 top120 + 美股 top600 重点池模型（约 1–2 分钟）
 ```
 
 `daily_scan.py` 只用 Python 标准库 + numpy：
@@ -142,6 +154,7 @@ python scripts/signals_scan.py --days 90 --rate 4 --workers 4 --cache-dir /tmp/s
 - 综合趋势评分（0–100）= 30% 多周期趋势 + 40% 模型概率 + 30% 相对强弱（低 AUC 会向 50 收缩）；
 - 输出 `data/screener.json`：`{generatedAt, tradeDate, horizon, hurdle, universe, covered, aucMedian, top, stocks:{code:{score, up, auc, oos, regime, daily, weekly, monthly, rs20, rs60, close, date}}}`。
 - 仓库内已带一份全盘结果：`covered 5,493 / 5,582`（其余 89 只为 2026 年新上市、历史不足 150 个交易日，按规则不输出模型值）；每 400 只落盘一次检查点，中断后用 `--resume` 续跑。
+- 港股 / 美股：`data/screener_hk.json`（港股 top 120 市值池，覆盖约 114/120）、`data/screener_us.json`（美股 top 600 市值池，覆盖约 593/600）；与 A 股同一套特征 / 标签 / walk-forward 口径，RS 基准分别为恒生指数与标普 500（SPY）。
 
 ## 模型口径与边界
 

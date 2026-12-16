@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="StockLens AI：A 股全盘实时行情、市场广度、行业板块、趋势评分、个股分时与历史回测。免费公开行情接口，无需 API Key，数据在浏览器本地计算。">
+<meta name="description" content="StockLens AI：A 股 / 港股 / 美股 全盘实时行情、市场广度、排行、趋势评分、个股分时与历史回测。免费公开行情接口，无需 API Key，数据在浏览器本地计算。">
 <meta name="theme-color" content="#0b1f3a">
-<meta property="og:title" content="StockLens AI · A股全盘实时与趋势分析">
-<meta property="og:description" content="A 股全盘实时快照、市场广度、行业轮动、趋势评分、AI 涨跌概率与样本外回测。免费行情 · 本地计算。">
+<meta property="og:title" content="StockLens AI · A股/港股/美股 全盘实时与趋势分析">
+<meta property="og:description" content="A 股 / 港股 / 美股 全盘实时快照、市场广度、趋势评分、AI 涨跌概率与样本外回测。免费行情 · 本地计算。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://remsey-zhao.github.io/stocklens-ai/">
 <meta property="og:image" content="https://remsey-zhao.github.io/stocklens-ai/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="StockLens AI · A股全盘实时与趋势分析">
-<meta name="twitter:description" content="A股全盘实时 · 行业轮动 · 趋势评分 · 样本外回测 · 本地计算">
+<meta name="twitter:title" content="StockLens AI · A股/港股/美股 全盘实时与趋势分析">
+<meta name="twitter:description" content="A股 · 港股 · 美股 全盘实时 · 趋势评分 · 样本外回测 · 本地计算">
 <meta name="twitter:image" content="https://remsey-zhao.github.io/stocklens-ai/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1f3a'/%3E%3Cpath d='M18 40l10-12 8 8 12-16' stroke='%2314b8a6' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<title>StockLens AI · A股全盘实时与趋势分析</title>
+<title>StockLens AI · A股/港股/美股 全盘实时与趋势分析</title>
 <style>:root{
   --navy:#0b1f3a;
   --navy2:#122b4a;
@@ -545,18 +545,51 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   .ev-summary{gap:8px}
   .ev-tl-date{min-width:0}
 }
+
+/* ================= global markets (HK / US) ================= */
+.mkt-switch{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:8px 10px;margin-bottom:12px}
+.mkt-switch-btns{display:flex;gap:6px;flex-wrap:wrap}
+.mkt-switch-btns button{border:1px solid var(--line);background:#f8fafc;border-radius:10px;padding:6px 14px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:122px;line-height:1.25}
+.mkt-switch-btns button b{font-size:13px;color:#344054}
+.mkt-switch-btns button small{font-size:10px;color:var(--muted)}
+.mkt-switch-btns button:hover{border-color:#b9c2cf}
+.mkt-switch-btns button.active{background:var(--navy);border-color:var(--navy)}
+.mkt-switch-btns button.active b{color:#fff}
+.mkt-switch-btns button.active small{color:rgba(255,255,255,.72)}
+.mkt-switch-note{font-size:10.5px;color:var(--muted)}
+#marketG{display:grid;gap:12px}
+#marketG.hidden{display:none}
+#marketA.hidden{display:none}
+#marketG .idx-strip{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+#marketG .mkt-table{min-width:1180px}
+.g-table .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:#475467}
+.g-table .name-cell{max-width:200px;white-space:normal;line-height:1.3}
+.g-table .nm{display:inline;font-weight:700;color:var(--navy);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.g-table .nm:hover{color:var(--teal);text-decoration:underline}
+.g-table .muted{color:var(--muted2)}
+.g-mover:hover{background:#f4f7fb}
+@media(max-width:1080px){
+  #marketG .idx-strip{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+  .mkt-switch-note{display:none}
+  .mkt-switch-btns{width:100%}
+  .mkt-switch-btns button{flex:1;min-width:0;padding:6px 10px}
+  #marketG .idx-strip{grid-template-columns:1fr 1fr}
+  .g-table{min-width:1100px}
+}
 </style>
 </head>
 <body>
 <header class="hero">
   <div class="hero-inner">
-    <div class="brand"><i></i> STOCKLENS AI · A-SHARE LIVE ANALYTICS</div>
-    <h1>A 股全盘实时 · 趋势与风险分析</h1>
-    <p>免费直连 A 股全市场实时行情：全盘快照、市场广度、行业板块、涨停池、个股分时与历史走势；再用 walk-forward 模型做趋势评分、AI 涨跌概率与样本外回测。无 API Key，数据只在浏览器内计算。</p>
+    <div class="brand"><i></i> STOCKLENS AI · A-SHARE · HK · US LIVE ANALYTICS</div>
+    <h1>A 股 · 港股 · 美股 全盘实时与趋势分析</h1>
+    <p>免费直连 A 股 / 港股 / 美股 全市场实时行情：全盘快照、市场广度、排行、行业板块、涨停池、个股分时与历史走势；再用 walk-forward 模型做趋势评分、AI 涨跌概率与样本外回测。无 API Key，数据只在浏览器内计算。</p>
     <div class="hero-chips">
-      <span class="hero-chip"><b>全盘 5,900+ 只</b> 实时快照 · 广度 · 排行</span>
-      <span class="hero-chip"><b>免费公开接口</b> 东方财富 · 无需 Key</span>
-      <span class="hero-chip"><b>分时 + nowcast</b> 盘中「若现在收盘」概率</span>
+      <span class="hero-chip"><b>A股 5,900+ · 港股 2,700+ · 美股 5,800+</b> 实时快照 · 广度 · 排行</span>
+      <span class="hero-chip"><b>免费公开接口</b> 东方财富 / 腾讯行情 · 无需 Key</span>
+      <span class="hero-chip"><b>A/港/美 个股</b> 实时报价 · 分时 · nowcast</span>
       <span class="hero-chip"><b>多周期趋势</b> 日 / 周 / 月 + 相对强弱</span>
       <span class="hero-chip"><b>Walk-forward</b> 次日开盘成交 · 成本后验证</span>
     </div>
@@ -565,13 +598,22 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
 <main class="shell">
   <nav class="viewbar" id="viewTabs" aria-label="视图切换">
-    <button class="active" data-view="market" type="button"><b>A 股全盘实时</b><span>全市场行情 · 广度 · 板块 · 排行 · 趋势评分</span></button>
-    <button data-view="stock" type="button"><b>个股深度分析</b><span>分时 · 指标 · AI 概率 · 事件与情报 · 回测</span></button>
+    <button class="active" data-view="market" type="button"><b>全球全盘实时</b><span>A 股 · 港股 · 美股 行情 · 广度 · 排行 · 趋势评分</span></button>
+    <button data-view="stock" type="button"><b>个股深度分析</b><span>A股 / 港股 / 美股 · 分时 · AI 概率 · 事件与情报 · 回测</span></button>
     <button data-view="intel" type="button"><b>事件与情报</b><span>公开公告事件流 · 内部情报台账（仅内部登录）</span></button>
   </nav>
 
-  <!-- ================= A 股全盘实时 ================= -->
+  <!-- ================= 全球全盘实时（A 股 / 港股 / 美股） ================= -->
   <section id="marketView">
+    <div class="mkt-switch" id="mktSwitch">
+      <div class="mkt-switch-btns" role="tablist" aria-label="市场切换">
+        <button class="active" data-market="a" type="button"><b>A 股</b><small>5,582 只 · 实时</small></button>
+        <button data-market="hk" type="button"><b>港股</b><small id="swHk">— 只 · 实时</small></button>
+        <button data-market="us" type="button"><b>美股</b><small id="swUs">— 只 · 实时</small></button>
+      </div>
+      <span class="mkt-switch-note">全市场实时快照 · 页面打开时轮询 · 免费公开接口 · 无需 Key</span>
+    </div>
+    <div id="marketA">
     <div class="mkt-status" id="mktStatusBar">
       <div class="ms-left">
         <span class="ms-dot" id="msDot"></span>
@@ -671,6 +713,85 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <div class="mkt-pager" id="mktPager"></div>
       <p class="mini-note" style="margin-top:8px">「盘面强度分」为基于当日盘口与量价的规则化评分（0–100），不是收益预测；「趋势评分 / 模型看多」来自每日收盘后的 walk-forward 模型数据（<code>data/screener.json</code>）；「事件信号」来自近 90 天公开公告的关键词规则（<code>data/signals.json</code>），仅为公开信息提示，不是涨跌预测。全盘快照交易时段约每 60 秒刷新一次，指数/板块约每 12 秒刷新；非交易时段自动停止轮询。接口为公开免费接口，可能延迟或限流，失败时保留上一次成功数据。</p>
     </div>
+    </div><!-- /marketA -->
+
+    <!-- ================= 港股 / 美股（全球市场） ================= -->
+    <div id="marketG" class="hidden">
+      <div class="mkt-status" id="gStatusBar">
+        <div class="ms-left">
+          <span class="ms-dot" id="gDot"></span>
+          <b id="gLabel">加载中…</b>
+          <span class="ms-clock" id="gClock">—</span>
+          <span class="ms-sep"></span>
+          <span class="ms-note" id="gSourceNote">数据源：腾讯行情（免费公开接口）· 浏览器本地计算</span>
+        </div>
+        <div class="ms-right">
+          <span id="gUpdated" class="ms-updated">尚未更新</span>
+          <span id="gNext" class="ms-next"></span>
+          <label class="ms-check"><input type="checkbox" id="gAuto" checked> 交易时段自动刷新</label>
+          <button class="btn tiny" id="gRefresh" type="button">立即刷新</button>
+        </div>
+      </div>
+      <div id="gAlert"></div>
+      <div class="idx-strip g-idx-strip" id="gIdxStrip">
+        <div class="idx-card"><span class="skel w60"></span><span class="skel w80"></span></div>
+        <div class="idx-card"><span class="skel w60"></span><span class="skel w80"></span></div>
+        <div class="idx-card"><span class="skel w60"></span><span class="skel w80"></span></div>
+      </div>
+      <div class="mkt-grid">
+        <div class="card pad">
+          <div class="card-head"><h3 id="gBreadthTitle">市场广度与情绪</h3><span class="badge" id="gBreadthBadge">—</span></div>
+          <div id="gBreadthBox"><div class="mini-note">正在加载全盘快照…</div></div>
+        </div>
+        <div class="card pad">
+          <div class="card-head"><h3 id="gRegimeTitle">大盘趋势 · 领涨股</h3><span class="badge" id="gRegimeBadge">—</span></div>
+          <div id="gRegimeBox"><div class="mini-note">正在加载指数趋势…</div></div>
+          <div id="gMoversBox" class="limit-pool"></div>
+        </div>
+      </div>
+      <div class="card pad mkt-table-card">
+        <div class="card-head mkt-table-head">
+          <div>
+            <h3>全盘个股 · <span id="gCount">—</span></h3>
+            <div class="sub" id="gModelNote">—</div>
+          </div>
+          <div class="mkt-tools">
+            <button class="btn tiny" id="gExport" type="button">导出当前筛选 CSV</button>
+          </div>
+        </div>
+        <div class="mkt-toolbar">
+          <input type="text" id="gSearch" placeholder="搜索代码 / 名称，如 00700、腾讯、AAPL、英伟达" autocomplete="off">
+          <select id="gSort">
+            <option value="pct">排序：涨跌幅</option>
+            <option value="amount">排序：成交额</option>
+            <option value="volume">排序：成交量</option>
+            <option value="marketCap">排序：总市值</option>
+            <option value="turnover">排序：换手率</option>
+            <option value="amplitude">排序：振幅</option>
+            <option value="strength">排序：盘面强度分</option>
+            <option value="score">排序：模型趋势评分</option>
+          </select>
+          <select id="gPageSize" class="mini-select"><option value="50">50 条/页</option><option value="100" selected>100 条/页</option><option value="200">200 条/页</option></select>
+        </div>
+        <div class="chip-row" id="gFilters">
+          <button class="fchip active" data-filter="all" type="button">全部</button>
+          <button class="fchip" data-filter="watch" type="button">★ 自选</button>
+          <button class="fchip" data-filter="strong" type="button">涨幅 &gt; 5%</button>
+          <button class="fchip" data-filter="weak" type="button">跌幅 &lt; -5%</button>
+          <button class="fchip" data-filter="amount" type="button">成交额 &gt; 1 亿</button>
+          <button class="fchip" data-filter="turnover" type="button">换手 &gt; 2%</button>
+          <button class="fchip" data-filter="bull" type="button">模型看多</button>
+        </div>
+        <div class="table-wrap mkt-table-wrap">
+          <table id="gTable" class="mkt-table g-table">
+            <thead><tr><th></th><th>代码</th><th>名称</th><th class="num">最新价</th><th class="num">涨跌幅</th><th class="num">成交额</th><th class="num">成交量</th><th class="num">换手率</th><th class="num">振幅</th><th class="num">市盈率</th><th class="num">总市值</th><th class="num" title="基于当日涨跌幅、日内位置、振幅、成交额、换手与 52 周位置的规则化盘面强度分">盘面强度</th><th class="num" title="来自每日收盘后的重点池模型 data/screener_hk.json / data/screener_us.json">趋势评分</th><th class="num">操作</th></tr></thead>
+            <tbody id="gTbody"><tr><td colspan="14" class="mkt-empty">正在加载…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="mkt-pager" id="gPager"></div>
+        <p class="mini-note" style="margin-top:8px">港股 / 美股实时快照来自腾讯行情公开接口（免费）；「盘面强度分」为规则化盘口评分（0–100），不是收益预测；「趋势评分 / 模型看多」来自每日收盘后的重点池模型数据（<code>data/screener_hk.json</code> / <code>data/screener_us.json</code>，分别为港股市值前 120 / 美股市值前 600，池外显示 «—»）。交易时段自动轮询（港股 09:30–12:00 / 13:00–16:00；美股按美东 09:30–16:00 自动换算为北京时间），非交易时段停止轮询并保留上一次成功数据。接口为公开免费接口，可能延迟或限流。</p>
+      </div>
+    </div><!-- /marketG -->
   </section>
 
   <!-- ================= 事件与情报 ================= -->
@@ -813,29 +934,31 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <section class="card side-card">
         <div class="side-title"><span class="step">1</span> 数据输入</div>
         <div class="segmented seg5" id="sourceTabs">
-          <button class="active" data-source="ashare" type="button">A股实时</button>
+          <button class="active" data-source="ashare" type="button">A/港/美股实时</button>
           <button data-source="upload" type="button">上传 CSV</button>
-          <button data-source="live" type="button">美股/港股</button>
+          <button data-source="live" type="button">Twelve Data</button>
           <button data-source="paste" type="button">粘贴数据</button>
           <button data-source="demo" type="button">示例数据</button>
         </div>
 
         <div id="panelAshare">
-          <div class="alert info" style="margin-bottom:9px">免费直连东方财富 A 股行情：实时报价 + 分时 + 前复权日线，无需 API Key。支持沪深主板、创业板、科创板、北交所。</div>
-          <label class="field"><span>股票代码</span><input type="text" id="ashareCode" value="600519" placeholder="600519 / 000001 / 300750 / 688981" autocomplete="off"></label>
+          <div class="alert info" style="margin-bottom:9px">免费直连公开行情（无需 API Key）：<b>A 股</b>（6 位代码）· <b>港股</b>（5 位代码，如 00700）· <b>美股</b>（如 AAPL / NVDA），自动识别市场；实时报价 + 分时 + 前复权日线，多源自动回退（东方财富 → 腾讯 → 新浪）。</div>
+          <label class="field"><span>股票代码（A股 / 港股 / 美股）</span><input type="text" id="ashareCode" value="600519" placeholder="600519 / 00700 / 0700.HK / AAPL / NVDA" autocomplete="off"></label>
           <div class="quick-codes" id="quickCodes">
             <button type="button" data-code="600519">600519 茅台</button>
+            <button type="button" data-code="00700">00700 腾讯</button>
+            <button type="button" data-code="AAPL">AAPL 苹果</button>
+            <button type="button" data-code="NVDA">NVDA 英伟达</button>
             <button type="button" data-code="300750">300750 宁德</button>
             <button type="button" data-code="000001">000001 平安</button>
-            <button type="button" data-code="688981">688981 中芯</button>
           </div>
-          <button class="btn teal wide" id="loadAshare" type="button">加载 A 股实时 + 历史</button>
-          <div class="status" id="ashareStatus" style="margin-top:8px">输入 6 位 A 股代码即可加载。</div>
-          <div class="hint">日线为前复权口径（东财 fqt=1）。盘中会用最新价更新当日 K 线并给出「若现在收盘」的概率估算，15:00 收盘后以最终收盘价确认。想浏览全市场请回到「A 股全盘实时」。</div>
+          <button class="btn teal wide" id="loadAshare" type="button">加载实时行情 + 历史</button>
+          <div class="status" id="ashareStatus" style="margin-top:8px">输入 A 股 6 位 / 港股 5 位 / 美股代码即可加载。</div>
+          <div class="hint">自动识别市场并选择数据源：A 股（东财→腾讯/新浪）、港股（东财→腾讯）、美股（东财→腾讯/新浪 JSONP）。盘中会用最新价更新当日 K 线并给出「若现在收盘」的概率估算，收盘后以最终收盘价确认。相对强弱基准：A 股→沪深300、港股→恒生指数、美股→标普500（SPY）。</div>
         </div>
 
         <div id="panelLive" class="hidden">
-          <div class="alert info" style="margin-bottom:9px">用免费 Twelve Data Key 拉取美股 / 港股实时报价 + 日线历史。Key 只保存在本浏览器，不会写到页面或仓库。</div>
+          <div class="alert info" style="margin-bottom:9px">用免费 Twelve Data Key 拉取美股 / 港股实时报价 + 日线历史（备用方式；日常可直接用「A/港/美股实时」，无需 Key）。Key 只保存在本浏览器，不会写到页面或仓库。</div>
           <label class="field"><span>Twelve Data API Key</span><input type="password" id="apiKey" placeholder="粘贴你的 API Key" autocomplete="off"></label>
           <div class="row2">
             <label class="field"><span>股票代码</span><input type="text" id="liveSymbol" value="AAPL" placeholder="AAPL / 0700"></label>
@@ -1093,8 +1216,8 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 </main>
 
 <footer class="footer">
-  <b>StockLens AI</b> · A 股全盘实时与趋势风险分析 · 免费公开行情接口 · 数据在浏览器本地计算 · 模型输出不是投资建议。<br>
-  行情数据来自东方财富公开接口（非官方文档，可能延迟、限流或调整）；日线为前复权口径。使用时请自行核对数据并控制风险；A 股 T+1、涨跌停、停牌、ST、新股等规则请以交易所为准。
+  <b>StockLens AI</b> · A 股 / 港股 / 美股 全盘实时与趋势风险分析 · 免费公开行情接口 · 数据在浏览器本地计算 · 模型输出不是投资建议。<br>
+  行情数据来自东方财富、腾讯行情、新浪财经等公开接口（非官方文档，可能延迟、限流或调整）；日线为前复权口径（如可得）。使用时请自行核对数据并控制风险；A 股 T+1、涨跌停、停牌、ST、新股及港股 / 美股交易规则请以交易所为准。
 </footer>
 
 <script>'use strict';
@@ -1420,12 +1543,14 @@ function isOneWordBoard(rows, i) {
   return chg >= 0.095 && Math.abs(r.high - r.low) < 1e-9;
 }
 
-function buildDataset(rows, ind, horizon, cost) {
+function buildDataset(rows, ind, horizon, cost, marketCode) {
   // Signal formed at close of day i -> buy at open of day i+1 -> sell at open of day i+1+horizon.
   // Label = 1 when the open-to-open return clears the round-trip cost hurdle (calibrated, tradeable).
+  // A-share one-word limit-up filter only applies to A-shares; HK/US have no daily price limits.
   const X = [], y = [], meta = [];
   const c = (cost == null ? 0.0008 : cost);
   const hurdle = 2 * c;
+  const isA = marketCode === 'a';
   for (let i = 60; i < rows.length - horizon - 1; i++) {
     const f = featureAt(ind, i);
     if (!f) continue;
@@ -1433,7 +1558,7 @@ function buildDataset(rows, ind, horizon, cost) {
     if (!entry || !exit || !entry.open || !exit.open) continue;
     const gross = exit.open / entry.open - 1;
     const net = gross - hurdle;
-    const unbuyable = isOneWordBoard(rows, i + 1);
+    const unbuyable = isA ? isOneWordBoard(rows, i + 1) : false;
     X.push(f); y.push(net > 0 ? 1 : 0);
     meta.push({
       i, date: rows[i].date, close: rows[i].close,
@@ -1689,7 +1814,7 @@ function runAnalysis() {
       const cost = clamp((parseFloat($('#cost').value) || 0) / 100, 0, 0.02);
       const minTrainInput = parseInt($('#minTrain').value, 10) || 180;
       const ind = computeIndicators(state.rows);
-      const ds = buildDataset(state.rows, ind, horizon, cost);
+      const ds = buildDataset(state.rows, ind, horizon, cost, state.marketCode || (state.source === 'ashare' ? 'a' : null));
       const minTrain = Math.min(minTrainInput, Math.max(40, Math.floor(ds.X.length * 0.55)));
       const latest = latestFeature(state.rows, ind);
       const regime = trendRegime(ind, latest ? latest.i : state.rows.length - 1);
@@ -1760,9 +1885,10 @@ function renderTicker(a) {
   const live = state.live && state.live.quote ? state.live.quote : null;
   const chg = live ? live.percent : (prev ? lastRow.close / prev.close - 1 : null);
   $('#tickerName').textContent = state.ticker;
+  const mktLabel = state.marketCode === 'hk' ? '港股' : state.marketCode === 'us' ? '美股' : 'A股';
   if (state.source === 'demo') $('#tickerBadge').textContent = '示例数据 · 合成';
   else if (state.source === 'live') $('#tickerBadge').textContent = live ? '实时 · Twelve Data' : '历史数据';
-  else if (state.source === 'ashare') $('#tickerBadge').textContent = live ? ('A股实时 · ' + (state.live.provider === 'tencent' ? '腾讯备用源' : state.live.provider === 'sina' ? '新浪备用源' : '东方财富')) : 'A股 · 日线';
+  else if (state.source === 'ashare') $('#tickerBadge').textContent = live ? (mktLabel + '实时 · ' + (state.live.provider === 'tencent' ? (state.marketCode ? '腾讯行情' : '腾讯备用源') : state.live.provider === 'sina' ? '新浪备用源' : '东方财富')) : mktLabel + ' · 日线';
   else $('#tickerBadge').textContent = 'CSV 数据';
   $('#tickerMeta').textContent = `${rows.length.toLocaleString()} 根日线 · ${rows[0].date} → ${lastRow.date}` + (live ? ` · ${liveTimeLabel(live)}` : '') + (state.source === 'ashare' ? ' · 前复权' : '') + (state.source === 'demo' ? ' · 合成演示，不代表真实股票' : '');
   $('#lastPrice').textContent = fmtPrice(live ? live.close : lastRow.close);
@@ -1817,7 +1943,8 @@ function renderTrend(a) {
   const slope = ind.sma20[i] != null && ind.sma20[i - 5] != null ? (ind.sma20[i] / ind.sma20[i - 5] - 1) : null;
   const mtf = a.mtf || state.mtf;
   const mtfRow = mtf ? `<div class="kv"><span>多周期共振（日 / 周 / 月）</span><b>${mtf.daily.label.replace('趋势', '').replace(' / 转折', '')} / ${mtf.weekly.label} / ${mtf.monthly.label}</b></div>` : '';
-  const rsRow = state.rs ? `<div class="kv"><span>相对沪深300（20 / 60 日）</span><b>${fmtPct(state.rs.rs20)} / ${fmtPct(state.rs.rs60)}</b></div>` : '';
+  const rsBench = (state.rs && state.rs.name) || '沪深300';
+  const rsRow = state.rs ? `<div class="kv"><span>相对${rsBench}（20 / 60 日）</span><b>${fmtPct(state.rs.rs20)} / ${fmtPct(state.rs.rs60)}</b></div>` : '';
   $('#trendBox').innerHTML = `
     <div class="trend-badge ${r.cls}"><span>${r.label}</span><span style="opacity:.65">${r.dir === 1 ? '↑' : r.dir === -1 ? '↓' : '→'}</span></div>
     <div class="kv"><span>收盘 / SMA20</span><b>${fmtPrice(ind.close[i])} / ${fmtPrice(ind.sma20[i])}</b></div>
@@ -2366,7 +2493,8 @@ function updateLiveStrip() {
   const t = q.lastQuoteAt || q.timestamp;
   $('#liveTime').textContent = liveTimeLabel(q);
   const isAshare = state.source === 'ashare';
-  $('#liveLabel').textContent = isAshare ? (q.marketOpen ? 'A股实时' : 'A股收盘') : '实时';
+  const liveMktLabel = state.marketCode === 'hk' ? '港股' : state.marketCode === 'us' ? '美股' : 'A股';
+  $('#liveLabel').textContent = isAshare ? (q.marketOpen ? liveMktLabel + '实时' : liveMktLabel + '收盘') : '实时';
   $('#liveMarket').textContent = isAshare ? (q.marketOpen ? '交易中' : '非交易时段') : (q.marketOpen ? '市场开' : '市场闭');
   $('#liveMarket').className = q.marketOpen ? 'ok' : 'warn';
   const modeEl = $('#liveMode');
@@ -2379,6 +2507,7 @@ function updateLiveStrip() {
 }
 
 function clearLive() {
+  state.marketCode = null;
   state.live = null;
   stopLiveTimers();
   updateLiveStrip();
@@ -2540,12 +2669,13 @@ function bindUI() {
       loadParsed(parsed, $('#tickerInput').value.trim() || 'PASTE');
     } catch (e) { showAlert('bad', e.message); }
   });
+  const loadAny = (v) => { if (window.SL_loadAnyStock) window.SL_loadAnyStock(v); else if (window.SL_loadAshare) window.SL_loadAshare(v); };
   const loadAshareBtn = $('#loadAshare');
-  if (loadAshareBtn) loadAshareBtn.addEventListener('click', () => { if (window.SL_loadAshare) window.SL_loadAshare($('#ashareCode').value); });
+  if (loadAshareBtn) loadAshareBtn.addEventListener('click', () => loadAny($('#ashareCode').value));
   const ashareInput = $('#ashareCode');
-  if (ashareInput) ashareInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && window.SL_loadAshare) window.SL_loadAshare(e.target.value); });
+  if (ashareInput) ashareInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') loadAny(e.target.value); });
   const quick = $('#quickCodes');
-  if (quick) quick.addEventListener('click', (e) => { const b = e.target.closest('button[data-code]'); if (!b) return; $('#ashareCode').value = b.dataset.code; if (window.SL_loadAshare) window.SL_loadAshare(b.dataset.code); });
+  if (quick) quick.addEventListener('click', (e) => { const b = e.target.closest('button[data-code]'); if (!b) return; $('#ashareCode').value = b.dataset.code; loadAny(b.dataset.code); });
   $('#loadLive').addEventListener('click', loadLive);
   $('#liveRefresh').addEventListener('click', async () => {
     if (state.source === 'ashare' && window.SL_manualRefresh) { window.SL_manualRefresh(); return; }
@@ -2712,10 +2842,44 @@ document.addEventListener('DOMContentLoaded', () => {
       month: d.getUTCMonth() + 1, dayOfMonth: d.getUTCDate(),
     };
   }
-  function marketStatus(base) {
-    const t = cstNow(base);
+  function tzNow(base, timeZone) {
+    try {
+      const d = new Date(base || Date.now());
+      const fmt = new Intl.DateTimeFormat('en-US', { timeZone: timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'short', hourCycle: 'h23' });
+      const p = {};
+      fmt.formatToParts(d).forEach((x) => { p[x.type] = x.value; });
+      const days = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      const hh = Number(p.hour === '24' ? 0 : p.hour), mm = Number(p.minute), ss = Number(p.second);
+      return {
+        date: `${p.year}-${p.month}-${p.day}`, hm: pad2(hh) + ':' + pad2(mm), time: pad2(hh) + ':' + pad2(mm) + ':' + pad2(ss),
+        day: days[p.weekday] != null ? days[p.weekday] : d.getUTCDay(), minutes: hh * 60 + mm,
+      };
+    } catch (e) { return cstNow(base); }
+  }
+  function marketNow(base, market) {
+    if (market === 'us') return tzNow(base, 'America/New_York');
+    return cstNow(base); // A-share & HK are both UTC+8
+  }
+  function marketStatus(base, market) {
+    const mk = market === 'hk' || market === 'us' ? market : 'a';
+    const t = marketNow(base, mk);
     if (t.day === 0 || t.day === 6) return { code: 'closed', label: '周末休市', open: false, cls: 'closed' };
     const m = t.minutes;
+    if (mk === 'hk') {
+      if (m < 9 * 60) return { code: 'pre', label: '未开盘', open: false, cls: 'closed' };
+      if (m < 9 * 60 + 30) return { code: 'auction', label: '开市前时段', open: false, cls: 'auction' };
+      if (m < 12 * 60) return { code: 'open', label: '交易中', open: true, cls: 'open' };
+      if (m < 13 * 60) return { code: 'lunch', label: '午间休市', open: false, cls: 'closed' };
+      if (m < 16 * 60) return { code: 'open', label: '交易中', open: true, cls: 'open' };
+      return { code: 'closed', label: '已收盘', open: false, cls: 'closed' };
+    }
+    if (mk === 'us') {
+      if (m < 4 * 60) return { code: 'pre', label: '未开盘', open: false, cls: 'closed' };
+      if (m < 9 * 60 + 30) return { code: 'pre', label: '盘前交易（美东）', open: false, cls: 'auction' };
+      if (m < 16 * 60) return { code: 'open', label: '交易中（美东）', open: true, cls: 'open' };
+      if (m < 20 * 60) return { code: 'closed', label: '盘后交易（美东）', open: false, cls: 'closed' };
+      return { code: 'closed', label: '已收盘（美东）', open: false, cls: 'closed' };
+    }
     if (m < 9 * 60 + 15) return { code: 'pre', label: '未开盘', open: false, cls: 'closed' };
     if (m < 9 * 60 + 25) return { code: 'auction', label: '开盘集合竞价', open: true, cls: 'auction' };
     if (m < 9 * 60 + 30) return { code: 'pre', label: '等待开盘', open: false, cls: 'auction' };
@@ -3828,16 +3992,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const r20 = findBack(20), r60 = findBack(60);
       const rs20 = r20 ? (lastRow.close / r20.s - 1) - (bLast / r20.b - 1) : null;
       const rs60 = r60 ? (lastRow.close / r60.s - 1) - (bLast / r60.b - 1) : null;
-      state.rs = { rs20, rs60 };
+      state.rs = { rs20, rs60, name: '沪深300' };
       if (state.analysis) renderTrend(state.analysis);
     } catch (e) { /* benchmark optional */ }
   }
 
-  function patchLiveRow(quote, trends, markNowcast) {
+  function patchLiveRow(quote, trends, markNowcast, market) {
     const rows = state.rows;
     if (!rows || !rows.length || !quote || quote.price == null || !isFinite(quote.price) || quote.price <= 0) return false;
-    const t = cstNow();
-    const st = marketStatus();
+    const mk = market === 'hk' || market === 'us' ? market : (state.marketCode || 'a');
+    const t = marketNow(null, mk);
+    const st = marketStatus(null, mk);
     const price = quote.price;
     let hi = quote.high, lo = quote.low, open = quote.open, vol = quote.volume;
     if ((hi == null || hi <= 0) && trends && trends.points && trends.points.length) hi = Math.max.apply(null, trends.points.map((p) => p.high || p.price));
@@ -3858,7 +4023,7 @@ document.addEventListener('DOMContentLoaded', () => {
       lastRow.high = Math.max(hi || price, price, lastRow.open);
       lastRow.low = Math.min(lo || price, price, lastRow.open);
       if (vol) lastRow.volume = vol;
-    } else if ((st.open && fresh) || (st.code === 'closed' && fresh && t.minutes < 15 * 60 + 10 && t.day >= 1 && t.day <= 5)) {
+    } else if ((st.open && fresh) || (st.code === 'closed' && fresh && t.minutes < (mk === 'a' ? 15 * 60 + 10 : 16 * 60 + 10) && t.day >= 1 && t.day <= 5)) {
       const o = (open != null && open > 0) ? open : price;
       rows.push({ date: t.date, open: o, high: Math.max(hi || price, price, o), low: Math.min(lo || price, price, o), close: price, volume: vol || 0 });
     } else return false;
@@ -3873,6 +4038,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function refreshAshareQuote(silent) {
     const a = state.ashare;
     if (!a || a.busyQuote) return;
+    if ((a.market === 'hk' || a.market === 'us') && window.SL_globalRefresh) { window.SL_globalRefresh('quote', silent); return; }
     a.busyQuote = true;
     const token = a.token;
     try {
@@ -3897,6 +4063,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function refreshAshareTrends(silent) {
     const a = state.ashare;
     if (!a || a.busyTrends) return;
+    if ((a.market === 'hk' || a.market === 'us') && window.SL_globalRefresh) { window.SL_globalRefresh('trends', silent); return; }
     a.busyTrends = true;
     const token = a.token;
     try {
@@ -3916,6 +4083,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function refreshAshareFull(silent) {
     const a = state.ashare;
     if (!a) return;
+    if ((a.market === 'hk' || a.market === 'us') && window.SL_globalRefresh) { window.SL_globalRefresh('full', silent); return; }
     const token = a.token;
     const btn = document.getElementById('loadAshare');
     try {
@@ -3952,12 +4120,13 @@ document.addEventListener('DOMContentLoaded', () => {
       mkt.quoteSource = quote.source || '';
       clearLive();
       const token = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-      state.source = 'ashare'; state.code = code; state.ticker = `${quote.name || code} ${code}`;
+      state.source = 'ashare'; state.marketCode = 'a'; state.code = code; state.ticker = `${quote.name || code} ${code}`;
       state.rows = rows.map((r) => ({ date: r.date, open: r.open, high: r.high, low: r.low, close: r.close, volume: r.volume }));
       state.ashare = {
-        code, secid, name: quote.name || code, token, active: true,
+        market: 'a', code, secid, name: quote.name || code, token, active: true,
         quote, trends, nowcast: false, prevProb: null,
         lastQuoteAt: Date.now(), lastTrendsAt: Date.now(), busyQuote: false, busyTrends: false,
+        hasTrends: !!(trends && trends.points && trends.points.length),
       };
       state.live = { quote: quote, symbol: code, exchange: '', provider: quote.source || 'eastmoney', loadedAt: Date.now() };
       state.rs = null;
@@ -3980,10 +4149,29 @@ document.addEventListener('DOMContentLoaded', () => {
       const msg = String(e && e.message || e);
       setAshareStatus(`<span class="bad">加载失败：${esc(msg)}</span>`);
       showAlert('bad', `A 股加载失败：${msg}（免费公开接口可能限流，请稍后重试或换一个代码）`);
-    } finally { if (btn) { btn.disabled = false; btn.textContent = '加载 A 股实时 + 历史'; } }
+    } finally { if (btn) { btn.disabled = false; btn.textContent = '加载实时行情 + 历史'; } }
   }
 
+  function parseAnyStock(raw) {
+    let s = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+    if (!s) return null;
+    let m;
+    if ((m = s.match(/^(?:HK)?(\d{4,5})\.HK$/)) || (m = s.match(/^HK[.:]?(\d{4,5})$/))) return { market: 'hk', code: m[1].padStart(5, '0') };
+    if (/^\d{4}$/.test(s)) return { market: 'hk', code: s.padStart(5, '0') };
+    if (/^\d{5}$/.test(s)) return { market: 'hk', code: s };
+    if (/^\d{6}$/.test(s)) { const c = normCode(s); return c ? { market: 'a', code: c } : null; }
+    if (/^[A-Z][A-Z0-9.\-]{0,9}$/.test(s)) return { market: 'us', code: s.replace(/-/g, '.') };
+    const c = normCode(s);
+    return c ? { market: 'a', code: c } : null;
+  }
+  function SL_loadAnyStock(raw) {
+    const p = parseAnyStock(raw);
+    if (!p) { setAshareStatus('<span class="warn">请输入股票代码：A 股 6 位（如 600519）、港股 5 位（如 00700 / 0700.HK）、美股代码（如 AAPL / NVDA）。</span>'); return; }
+    if (p.market === 'a') return SL_loadAshare(p.code);
+    if (window.SL_loadGlobalStock) return window.SL_loadGlobalStock(p.market, p.code);
+  }
   window.SL_loadAshare = SL_loadAshare;
+  window.SL_loadAnyStock = SL_loadAnyStock;
   window.SL_manualRefresh = function () { refreshAshareQuote(false); refreshAshareFull(false); refreshAshareTrends(false); };
   window.SL_onRenderAll = function () {
     if (state.source === 'ashare') {
@@ -4002,9 +4190,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!a || !a.trends || !a.trends.points || !a.trends.points.length) {
       const g = setupCanvas(canvas, 300);
       g.ctx.fillStyle = '#98a2b3'; g.ctx.font = '12px Inter, sans-serif'; g.ctx.textAlign = 'center';
-      g.ctx.fillText(state.source === 'ashare' ? '暂无分时数据（可能尚未开盘或接口未返回）' : '盘中分时仅对 A 股实时数据可用 — 请在左侧「A股实时」加载股票', g.width / 2, 150);
+      g.ctx.fillText(state.source === 'ashare' ? (state.marketCode === 'us' ? '美股 1 分钟分时暂不可用（可用左侧「Twelve Data 备用」加载）' : '暂无分时数据（可能尚未开盘或接口未返回）') : '盘中分时仅对实时行情数据可用 — 请在左侧加载股票', g.width / 2, 150);
       intradayGeom = null;
-      if (note) note.textContent = '分时数据来自东方财富 trends2 接口（1 分钟 241 点）。';
+      if (note) note.textContent = state.marketCode === 'us' ? '美股 1 分钟分时暂不可用（可用左侧「Twelve Data」备用）；下方仍显示盘中状态与 nowcast。' : (state.marketCode === 'hk' ? '港股分时暂无数据（可能尚未开盘或接口限流）。' : '分时数据来自东方财富 trends2 / 腾讯分时接口（1 分钟 241 点）。');
       return;
     }
     const pts = a.trends.points.slice().sort((p, q) => (p.idx != null ? p.idx : 0) - (q.idx != null ? q.idx : 0));
@@ -4095,15 +4283,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const p5ago = pts.length > 5 ? pts[pts.length - 6].price : null;
     const mom5 = (p5ago && lastP) ? lastP / p5ago - 1 : null;
     const devVwap = (vwap && lastP) ? lastP / vwap - 1 : null;
-    const st = marketStatus();
-    if (note) note.textContent = `分时：${tr ? tr.date : cstNow().date} · ${pts.length} 个 1 分钟点 · 数据源东方财富 trends2 · ${st.label}（北京时间 ${cstNow().time}）`;
+    const mk = a.market || 'a';
+    const st = marketStatus(null, mk);
+    const srcLabel = (tr && tr.source === 'tencent') ? '腾讯分时' : '东方财富 trends2';
+    const tzNote = mk === 'us' ? `美东 ${marketNow(null, 'us').time} · 北京 ${cstNow().time}` : `北京时间 ${cstNow().time}`;
+    if (note) note.textContent = `分时：${tr ? tr.date : marketNow(null, mk).date} · ${pts.length} 个 1 分钟点 · 数据源${srcLabel} · ${st.label}（${tzNote}）`;
     statsEl.innerHTML = `
       <div class="kv2"><span>最新价 / 涨跌幅</span><b><span class="${pctClass(q.pct)}">${fmtPrice(lastP)} · ${fmtSignedPct(q.pct)}</span></b></div>
       <div class="kv2"><span>均价 VWAP / 现价偏离</span><b>${vwap == null ? '—' : fmtPrice(vwap) + ' · ' + fmtPct(devVwap)}</b></div>
       <div class="kv2"><span>今开 / 昨收</span><b>${fmtPrice(q.open)} / ${fmtPrice(preClose)}</b></div>
       <div class="kv2"><span>最高 / 最低 / 振幅</span><b>${fmtPrice(hi)} / ${fmtPrice(lo)} / ${q.amplitude == null ? '—' : q.amplitude.toFixed(2) + '%'}</b></div>
       <div class="kv2"><span>量比 / 换手率</span><b>${q.volumeRatio == null ? '—' : q.volumeRatio.toFixed(2)} / ${q.turnover == null ? '—' : q.turnover.toFixed(2) + '%'}</b></div>
-      <div class="kv2"><span>成交额 / 成交量</span><b>${fmtAmount(q.amount)} / ${q.volume == null ? '—' : (q.volume / 1e4).toFixed(1) + ' 万手'}</b></div>
+      <div class="kv2"><span>成交额 / 成交量</span><b>${fmtAmount(q.amount)} / ${q.volume == null ? '—' : (mk === 'a' ? (q.volume / 1e4).toFixed(1) + ' 万手' : fmtBig(q.volume) + ' 股')}</b></div>
       <div class="kv2"><span>日内区间位置（低→高）</span><b>${pos == null ? '—' : (pos * 100).toFixed(0) + '%'}</b></div>
       <div class="kv2"><span>近 5 分钟动量</span><b class="${pctClass(mom5)}">${mom5 == null ? '—' : fmtPct(mom5)}</b></div>
       <div class="mini-note">盘中状态为规则化盘口读数；VWAP = 分时均价，区间位置 = (现价-最低)/(最高-最低)。</div>`;
@@ -4119,11 +4310,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const h = an.horizon, th = an.threshold;
     const lbl = p >= th ? '高于做多阈值' : p <= 1 - th ? '低于空头阈值' : '中性区间';
     const cls = p >= th ? 'up' : p <= 1 - th ? 'down' : 'neutral';
-    const nowTxt = cstNow();
+    const nowTxt = marketNow(null, mk);
+    const closeTxt = mk === 'hk' ? '16:00 收盘后以最终数据为准' : mk === 'us' ? '美东 16:00 收盘后以最终数据为准' : '15:00 收盘后以最终数据为准';
     ncEl.innerHTML = `
       <div class="nc-box">
         <div class="nc-head"><span class="nc-prob ${cls}">${(p * 100).toFixed(1)}%</span><span class="nc-note">未来 ${h} 日上涨概率（阈值 ${(th * 100).toFixed(0)}% · ${lbl}）${delta != null ? ` · 较上次刷新 <b>${delta >= 0 ? '+' : ''}${delta.toFixed(1)}pct</b>` : ''}</span></div>
-        <div class="nc-est">${st.open ? `<b>盘中估算：</b>用最新价（${fmtPrice(lastP)}，${nowTxt.time}）临时替换今日收盘价重算指标与概率；<b>尚未收盘，信号可能继续变化</b>，15:00 收盘后以最终数据为准。` : `<b>收盘确认：</b>当前为 ${st.label}（${nowTxt.time}），概率基于最近收盘数据；下一个交易日 9:30 起进入盘中估算模式。`}</div>
+        <div class="nc-est">${st.open ? `<b>盘中估算：</b>用最新价（${fmtPrice(lastP)}，${nowTxt.time}）临时替换今日收盘价重算指标与概率；<b>尚未收盘，信号可能继续变化</b>，${closeTxt}。` : `<b>收盘确认：</b>当前为 ${st.label}（${nowTxt.time}），概率基于最近收盘数据；下一个交易日开盘起进入盘中估算模式。`}</div>
         <div class="mini-note" style="margin-top:0">nowcast 复用完整日线 walk-forward 模型的权重与标准化参数，只更新受最新价影响的特征（均线、RSI、MACD、波动率、ATR、回撤等），不会用半天数据重训模型。模型输入为前复权日线。</div>
       </div>`;
   }
@@ -4152,10 +4344,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   window.SL_setView = setView;
   window.SL_rerenderMarketTable = renderTable;
-  window.SL_stockName = (code) => { const s = mkt.byCode.get(code); return s ? s.name : ''; };
+  window.SL_stockName = (code) => { const s = mkt.byCode.get(code); return s ? s.name : (window.SL_globalName ? window.SL_globalName(code) : ''); };
+  window.SL_activateSource = activateSource;
+  window.SL_reloadWatch = function () { mkt.watch = loadWatch(); if (typeof renderTable === 'function') renderTable(); };
   function SL_openStock(code) {
     setView('stock');
-    SL_loadAshare(code);
+    SL_loadAnyStock(code);
   }
   window.SL_openStock = SL_openStock;
 
@@ -4172,22 +4366,30 @@ document.addEventListener('DOMContentLoaded', () => {
   let autoTicker = null;
   function autoTick() {
     renderMarketStatus();
-    if (!mkt.auto || document.hidden) return;
-    const st = marketStatus();
+    if (window.SL_globalTick) window.SL_globalTick();
+    if (document.hidden) return;
     const now = Date.now();
     const tNow = cstNow();
     // Weekday public holiday guard: pool data date stays on the previous trading day after 09:35.
     const holiday = !!(mkt.pools && mkt.pools.date && mkt.pools.date !== tNow.date && tNow.minutes >= 9 * 60 + 35);
+    // Individual stock refresh runs on its own market session clock (A-share / HK / US).
+    const a = state.ashare;
+    if (state.view === 'stock' && state.source === 'ashare' && a && a.active && !document.hidden) {
+      const mk = a.market || 'a';
+      const mst = marketStatus(null, mk);
+      if (mst.open && !(mk === 'a' && holiday)) {
+        const qGap = mk === 'us' ? 15000 : (mk === 'hk' ? 12000 : 10000);
+        if (now - (a.lastQuoteAt || 0) >= qGap && !a.busyQuote) refreshAshareQuote(true);
+        if (now - (a.lastTrendsAt || 0) >= 30000 && !a.busyTrends && a.hasTrends !== false) refreshAshareTrends(true);
+      }
+    }
+    if (!mkt.auto) return;
+    const st = marketStatus();
     if (st.open && !holiday) {
       if (now - mkt.lastFast >= 12000 && !mkt.busyFast) refreshFast(true);
       if (now - mkt.lastFull >= (mkt.stocks.length ? 60000 : 20000) && !mkt.busyFull) refreshAllMarket(!mkt.stocks.length);
       if (now - mkt.lastRegime >= 120000 && !mkt.busyRegime) refreshRegime();
       if (now - mkt.lastPools >= 30000 && !mkt.busyPools) refreshPools();
-      const a = state.ashare;
-      if (state.view === 'stock' && state.source === 'ashare' && a && a.active) {
-        if (now - (a.lastQuoteAt || 0) >= 10000 && !a.busyQuote) refreshAshareQuote(true);
-        if (now - (a.lastTrendsAt || 0) >= 30000 && !a.busyTrends) refreshAshareTrends(true);
-      }
     }
   }
 
@@ -4204,6 +4406,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function SL_init() {
     bindViewTabs();
     bindMarketUI();
+    if (window.SL_initGlobalMarket) window.SL_initGlobalMarket();
     // When switching to stock view with no data, keep the ashare panel visible and avoid auto demo reload loops.
     state.view = 'market';
     setView('market');
@@ -4213,6 +4416,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!autoTicker) autoTicker = setInterval(autoTick, 1500);
   }
   window.SL_init = SL_init;
+  window.SL_marketStatus = marketStatus;
+  window.SL_marketNow = marketNow;
+  window.SL_patchLiveRow = patchLiveRow;
 })();
 
 
@@ -4703,10 +4909,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const badge = byId('stockEventBadge');
     const intelBox = byId('stockIntelBox');
     const code = state.source === 'ashare' ? String(state.code || '') : '';
+    const globalMk = (state.source === 'ashare' && (state.marketCode === 'hk' || state.marketCode === 'us')) ? state.marketCode : '';
     if (!code) {
       box.innerHTML = '<div class="mini-note">加载 A 股实时标的后，这里显示该公司的公开公告事件时间线（来自 data/signals.json）；未公开的内部消息请录入内部情报台账，且不会用于模型预测。</div>';
       if (badge) { badge.textContent = '—'; badge.className = 'badge'; }
       if (intelBox) intelBox.innerHTML = '<div class="mini-note">当前不是 A 股标的。内部情报可在「事件与情报」视图查看。</div>';
+      return;
+    }
+    if (globalMk) {
+      box.innerHTML = `<div class="alert info" style="margin:0">公开公告事件信号当前仅覆盖 A 股（东方财富 / 巨潮公告）；${globalMk === 'hk' ? '港股' : '美股'}暂未接入公告事件，个股行情、分时与模型分析不受影响。下方「内部情报」可按代码关联内部记录。</div>`;
+      if (badge) { badge.textContent = '事件信号仅覆盖 A 股'; badge.className = 'badge'; }
+      renderStockIntel(code, intelBox);
       return;
     }
     if (sig.error && !sig.data) {
@@ -4975,6 +5188,1139 @@ document.addEventListener('DOMContentLoaded', () => {
     state: { sig, auth, intel },
     loadSignals, checkSession, loadIntel,
   };
+})();
+
+
+/* ================= global.js ================= */
+'use strict';
+
+/* ============================================================================
+   Global markets module: Hong Kong + US whole-market live view & stock loader
+   - Free public endpoints only: Tencent quotes / klines (primary), Eastmoney
+     (primary when reachable), Sina US kline JSONP (last fallback).
+   - Market view has its own DOM (#marketG) and its own state machine so the
+     A-share market view (#marketA) stays untouched.
+   - Individual HK/US stocks reuse the existing analysis engine in app.js and
+     the intraday/nowcast renderer in ashare.js by populating a compatible
+     state.ashare object with market: 'hk' | 'us'.
+   ========================================================================== */
+(function () {
+  const EM = 'https://push2.eastmoney.com';
+  const EM_HIS = 'https://push2his.eastmoney.com';
+  const WATCH_KEY = 'stocklens_watchlist_v1';
+  const INDEX_SYMS = new Set(['hkHSI', 'hkHSTECH', 'hkHSCEI', 'usDJI', 'usIXIC', 'usINX', 'usNDX']);
+  const G_INDICES = {
+    hk: [
+      { sym: 'hkHSI', short: '恒生指数', sub: 'HSI' },
+      { sym: 'hkHSTECH', short: '恒生科技', sub: 'HSTECH' },
+      { sym: 'hkHSCEI', short: '国企指数', sub: 'HSCEI' },
+    ],
+    us: [
+      { sym: 'usDJI', short: '道琼斯', sub: 'DJI' },
+      { sym: 'usIXIC', short: '纳斯达克', sub: 'IXIC' },
+      { sym: 'usINX', short: '标普500', sub: 'SPX' },
+      { sym: 'usNDX', short: '纳指100', sub: 'NDX' },
+    ],
+  };
+  const MARKET_LABEL = { hk: '港股', us: '美股' };
+
+  /* ---------------- local utils ---------------- */
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  const isNum = (v) => v != null && isFinite(v);
+  function fmtPrice(v) { return !isNum(v) ? '—' : (Math.abs(v) < 1 ? Number(v).toFixed(4) : Math.abs(v) >= 10000 ? Number(v).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : Number(v).toFixed(2)); }
+  function fmtIdx(v) { return !isNum(v) ? '—' : Number(v).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function fmtSignedPct(v, digits) { return !isNum(v) ? '—' : `${v >= 0 ? '+' : ''}${Number(v).toFixed(digits == null ? 2 : digits)}%`; }
+  function fmtPct(v) { return v == null || !isFinite(v) ? '—' : `${v >= 0 ? '+' : ''}${(v * 100).toFixed(2)}%`; }
+  function pctClass(v) { return v == null ? 'neutral' : v > 0 ? 'up' : v < 0 ? 'down' : 'neutral'; }
+  function fmtAmount(v) {
+    if (!isNum(v)) return '—';
+    const a = Math.abs(v);
+    if (a >= 1e12) return (v / 1e12).toFixed(2) + ' 万亿';
+    if (a >= 1e8) return (v / 1e8).toFixed(2) + ' 亿';
+    if (a >= 1e4) return (v / 1e4).toFixed(0) + ' 万';
+    return String(Math.round(v));
+  }
+  function fmtAmountShort(v) {
+    if (!isNum(v)) return '—';
+    const a = Math.abs(v), sign = v < 0 ? '-' : '';
+    if (a >= 1e12) return sign + (a / 1e12).toFixed(2) + '万亿';
+    if (a >= 1e8) return sign + (a / 1e8).toFixed(a >= 1e10 ? 0 : 1) + '亿';
+    if (a >= 1e4) return sign + (a / 1e4).toFixed(0) + '万';
+    return sign + Math.round(a);
+  }
+  function fmtCap(v, currency) { if (!isNum(v)) return '—'; return fmtAmountShort(v * 1e8) + (currency === 'HKD' ? ' 港元' : currency === 'USD' ? ' 美元' : ''); }
+  function fmtVol(v) {
+    if (!isNum(v)) return '—';
+    const a = Math.abs(v);
+    if (a >= 1e8) return (v / 1e8).toFixed(2) + ' 亿';
+    if (a >= 1e4) return (v / 1e4).toFixed(1) + ' 万';
+    return String(Math.round(v));
+  }
+  function median(arr) {
+    if (!arr.length) return null;
+    const s = arr.slice().sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+  function loadWatchSet() { try { const a = JSON.parse(localStorage.getItem(WATCH_KEY) || '[]'); return new Set(Array.isArray(a) ? a.map(String) : []); } catch (e) { return new Set(); } }
+  function saveWatchSet(set) { try { localStorage.setItem(WATCH_KEY, JSON.stringify(Array.from(set))); } catch (e) { /* ignore */ } }
+
+  function numOrNull(v) { if (v == null || v === '' || v === '-') return null; const n = Number(v); return isFinite(n) ? n : null; }
+  function marketNow(mk) { return (window.SL_marketNow ? window.SL_marketNow(null, mk) : { date: new Date().toISOString().slice(0, 10), time: '', hm: '', day: new Date().getDay(), minutes: 0 }); }
+  function marketStatus(mk) { return (window.SL_marketStatus ? window.SL_marketStatus(null, mk) : { open: false, label: '', code: '', cls: '' }); }
+
+  /* ---------------- network helpers ---------------- */
+  async function fetchJson(url, opts) {
+    const o = opts || {};
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), o.timeout || 12000);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      if (!text) throw new Error('空响应（可能被限流）');
+      return JSON.parse(text);
+    } finally { clearTimeout(timer); }
+  }
+  async function emFetch(url, opts) {
+    const retries = opts && opts.retries != null ? opts.retries : 1;
+    const timeout = (opts && opts.timeout) || 9000;
+    let lastErr = null;
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeout);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const text = await res.text();
+          if (!text) throw new Error('空响应');
+          return JSON.parse(text);
+        } finally { clearTimeout(timer); }
+      } catch (e) { lastErr = e; }
+      if (attempt < retries) await sleep(250 + Math.random() * 200);
+    }
+    throw lastErr || new Error('请求失败');
+  }
+  async function mapLimit(items, limit, fn, onProgress) {
+    const results = new Array(items.length);
+    let idx = 0, done = 0;
+    async function worker() {
+      while (idx < items.length) {
+        const cur = idx++;
+        try { results[cur] = { ok: true, value: await fn(items[cur], cur) }; }
+        catch (e) { results[cur] = { ok: false, error: e }; }
+        done++;
+        if (onProgress) onProgress(done, items.length);
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, () => worker()));
+    return results;
+  }
+
+  /* ---------------- time parsing ---------------- */
+  function tzOffsetMinutes(date, timeZone) {
+    try {
+      const dtf = new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'shortOffset' });
+      const part = dtf.formatToParts(date).find((p) => p.type === 'timeZoneName');
+      const m = part && String(part.value).match(/GMT([+-])(\d{1,2})(?::(\d{2}))?/);
+      if (!m) return 0;
+      return (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3] || 0));
+    } catch (e) { return 0; }
+  }
+  function parseMarketTime(str, market) {
+    if (!str) return Date.now();
+    const m = String(str).trim().match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (!m) return Date.now();
+    const y = +m[1], mo = +m[2], d = +m[3], hh = +m[4], mm = +m[5], ss = +(m[6] || 0);
+    const utcGuess = Date.UTC(y, mo - 1, d, hh, mm, ss);
+    if (market === 'hk') return utcGuess - 8 * 3600 * 1000;
+    let off = tzOffsetMinutes(new Date(utcGuess), 'America/New_York');
+    let t = utcGuess - off * 60000;
+    off = tzOffsetMinutes(new Date(t), 'America/New_York');
+    return utcGuess - off * 60000;
+  }
+
+  /* ---------------- universe ---------------- */
+  const uniPromise = {};
+  async function ensureUniverse(mk) {
+    if (G.universe[mk]) return G.universe[mk];
+    if (!uniPromise[mk]) {
+      uniPromise[mk] = fetch(`data/universe_${mk}.json?v=${Math.floor(Date.now() / 86400000)}`, { cache: 'no-store' })
+        .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then((j) => {
+          if (!j || !Array.isArray(j.stocks)) throw new Error('universe 格式异常');
+          G.universe[mk] = j;
+          const el = document.getElementById(mk === 'hk' ? 'swHk' : 'swUs');
+          if (el) el.textContent = `${Number(j.count || j.stocks.length).toLocaleString()} 只 · 实时`;
+          return j;
+        })
+        .catch((e) => { uniPromise[mk] = null; throw e; });
+    }
+    return uniPromise[mk];
+  }
+
+  /* ---------------- Tencent batch quotes (HK / US / indices) ---------------- */
+  function parseTxFields(key, raw) {
+    const f = String(raw || '').split('~');
+    if (f.length < 40) return null;
+    if (INDEX_SYMS.has(key)) {
+      return {
+        sym: key, name: f[1], price: numOrNull(f[3]), prevClose: numOrNull(f[4]), open: numOrNull(f[5]),
+        high: numOrNull(f[33]), low: numOrNull(f[34]), pct: numOrNull(f[32]), change: numOrNull(f[31]),
+        ts: parseMarketTime(f[30], key.slice(0, 2) === 'hk' ? 'hk' : 'us'), index: true,
+      };
+    }
+    if (key.indexOf('hk') === 0 && /^\d{5}$/.test(key.slice(2))) {
+      const code = String(f[2] || key.slice(2)).padStart(5, '0');
+      return {
+        sym: key, code, txCode: String(f[2] || ''), name: f[1], price: numOrNull(f[3]), prevClose: numOrNull(f[4]),
+        open: numOrNull(f[5]), high: numOrNull(f[33]), low: numOrNull(f[34]), volume: numOrNull(f[6]),
+        pct: numOrNull(f[32]), change: numOrNull(f[31]), amount: numOrNull(f[37]), pe: numOrNull(f[39]),
+        amplitude: numOrNull(f[43]), floatCap: numOrNull(f[44]), totalCap: numOrNull(f[45]), pb: numOrNull(f[47]),
+        hi52: numOrNull(f[48]), lo52: numOrNull(f[49]), turnover: numOrNull(f[59]),
+        volumeRatio: (numOrNull(f[50]) != null && numOrNull(f[50]) > 0 && numOrNull(f[50]) < 50) ? numOrNull(f[50]) : null,
+        currency: f[75] || 'HKD', ts: parseMarketTime(f[30], 'hk'), market: 'hk', source: 'tencent',
+      };
+    }
+    if (key.indexOf('us') === 0) {
+      const txCode = String(f[2] || '');
+      const code = txCode.split('.')[0] || key.slice(2);
+      return {
+        sym: key, code, txCode, name: f[1], price: numOrNull(f[3]), prevClose: numOrNull(f[4]),
+        open: numOrNull(f[5]), high: numOrNull(f[33]), low: numOrNull(f[34]), volume: numOrNull(f[6]),
+        pct: numOrNull(f[32]), change: numOrNull(f[31]), amount: numOrNull(f[37]), pe: numOrNull(f[39]),
+        amplitude: numOrNull(f[43]), floatCap: numOrNull(f[44]), totalCap: numOrNull(f[45]), pb: null,
+        hi52: numOrNull(f[48]), lo52: numOrNull(f[49]), turnover: numOrNull(f[38]),
+        volumeRatio: null, currency: f[35] || 'USD', ts: parseMarketTime(f[30], 'us'), market: 'us', source: 'tencent',
+      };
+    }
+    return null;
+  }
+  async function txBatch(syms, onProgress) {
+    const chunks = [];
+    for (let i = 0; i < syms.length; i += 150) chunks.push(syms.slice(i, i + 150));
+    let failed = 0, done = 0;
+    const out = new Map();
+    await mapLimit(chunks, 4, async (ch) => {
+      const r = await fetch('https://qt.gtimg.cn/q=' + ch.join(','), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const text = new TextDecoder('gbk').decode(await r.arrayBuffer());
+      text.split(';').forEach((seg) => {
+        const m = seg.match(/v_([A-Za-z0-9_.]+)="([^"]*)"/);
+        if (!m) return;
+        const q = parseTxFields(m[1], m[2]);
+        if (q) out.set(m[1], q);
+      });
+    }, (d, total) => { done = d; if (onProgress) onProgress(d, total); });
+    if (chunks.length && out.size === 0) throw new Error('腾讯行情返回为空（可能被限流）');
+    if (out.size < chunks.length * 20) failed = 1;
+    return out;
+  }
+  async function txQuoteOne(sym) {
+    const map = await txBatch([sym]);
+    const q = map.get(sym);
+    if (!q) throw new Error('腾讯行情未返回该代码');
+    return q;
+  }
+
+  /* ---------------- global quote / kline / trends (smart fallbacks) ---------------- */
+  async function fetchGlobalQuote(market, code, entry) {
+    if (entry && entry.emSecid) {
+      try {
+        const fields = 'f43,f44,f45,f46,f47,f48,f50,f57,f58,f59,f60,f116,f117,f162,f167,f168,f169,f170,f171,f124';
+        const j = await emFetch(`${EM}/api/qt/stock/get?secid=${entry.emSecid}&fields=${fields}`, { retries: 0, timeout: 7000 });
+        const d = j && j.data;
+        if (d && d.f43 != null && d.f43 !== '-') {
+          const dec = Number(d.f59 != null ? d.f59 : 2), mul = Math.pow(10, dec);
+          const p = (v) => (v == null || v === '-' ? null : numOrNull(v) == null ? null : Number(v) / mul);
+          const price = p(d.f43), prevClose = p(d.f60);
+          if (price != null && price > 0) {
+            const pct = d.f170 != null && d.f170 !== '-' ? Number(d.f170) / 100 : null;
+            return {
+              code, name: String(d.f58 || entry.name || code), price, prevClose, open: p(d.f46), high: p(d.f44), low: p(d.f45),
+              change: p(d.f169), pct, amplitude: d.f171 != null && d.f171 !== '-' ? Number(d.f171) / 100 : null,
+              volume: numOrNull(d.f47), amount: numOrNull(d.f48),
+              volumeRatio: d.f50 != null && d.f50 !== '-' ? Number(d.f50) / 100 : null,
+              turnover: d.f168 != null && d.f168 !== '-' ? Number(d.f168) / 100 : null,
+              totalCap: numOrNull(d.f116), floatCap: numOrNull(d.f117), pe: numOrNull(d.f162), pb: numOrNull(d.f167),
+              hi52: null, lo52: null, currency: market === 'hk' ? 'HKD' : 'USD',
+              timestamp: Date.now(), lastQuoteAt: Date.now(), marketOpen: marketStatus(market).open, source: 'eastmoney', market,
+              close: price, percent: pct == null ? null : pct / 100,
+            };
+          }
+        }
+      } catch (e) { /* fallback to Tencent */ }
+    }
+    const sym = market === 'hk' ? 'hk' + code : 'us' + code;
+    const q = await txQuoteOne(sym);
+    if (q.price == null || !(q.price > 0)) throw new Error('未获取到该代码的有效行情（请检查代码）');
+    q.lastQuoteAt = q.ts; q.marketOpen = marketStatus(market).open; q.market = market; q.source = 'tencent';
+    q.close = q.price; q.percent = q.pct == null ? null : q.pct / 100;
+    return q;
+  }
+  function parseEmKline(kl) {
+    return (kl || []).map((line) => {
+      const a = String(line).split(',');
+      const r = { date: String(a[0]).slice(0, 10), open: Number(a[1]), close: Number(a[2]), high: Number(a[3]), low: Number(a[4]), volume: Number(a[5]) || 0 };
+      r.high = Math.max(r.high, r.open, r.close); r.low = Math.min(r.low, r.open, r.close);
+      return r;
+    }).filter((r) => r.date && isFinite(r.close) && r.close > 0).sort((x, y) => x.date.localeCompare(y.date));
+  }
+  function parseTxKlineRows(arr) {
+    return (arr || []).map((a) => {
+      const r = { date: String(a[0]).slice(0, 10), open: Number(a[1]), close: Number(a[2]), high: Number(a[3]), low: Number(a[4]), volume: Number(a[5]) || 0 };
+      r.high = Math.max(r.high, r.open, r.close); r.low = Math.min(r.low, r.open, r.close);
+      return r;
+    }).filter((r) => r.date && isFinite(r.close) && r.close > 0).sort((x, y) => x.date.localeCompare(y.date));
+  }
+  function sinaUsKline(code) {
+    return new Promise((resolve, reject) => {
+      const safe = 'SLUS_' + String(code).replace(/[^A-Za-z0-9]/g, '_');
+      const script = document.createElement('script');
+      const timer = setTimeout(() => { cleanup(); reject(new Error('新浪美股 K 线超时')); }, 12000);
+      function cleanup() { clearTimeout(timer); try { delete window[safe]; } catch (e) { window[safe] = undefined; } if (script.parentNode) script.parentNode.removeChild(script); }
+      window[safe] = (data) => { cleanup(); if (!Array.isArray(data) || data.length < 30) { reject(new Error('新浪美股 K 线无数据')); return; } resolve(data); };
+      script.onerror = () => { cleanup(); reject(new Error('新浪美股 K 线加载失败')); };
+      script.src = `https://stock.finance.sina.com.cn/usstock/api/jsonp.php/var%20${safe}=/US_MinKService.getDailyK?symbol=${encodeURIComponent(code)}`;
+      document.head.appendChild(script);
+    });
+  }
+  async function fetchGlobalKline(market, entry, code, txCode) {
+    if (entry && entry.emSecid) {
+      try {
+        const url = `${EM_HIS}/api/qt/stock/kline/get?secid=${entry.emSecid}&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56,f57,f58,f59,f60,f61&klt=101&fqt=1&beg=0&end=20500101&lmt=1000000`;
+        const j = await emFetch(url, { retries: 0, timeout: 8000 });
+        const rows = parseEmKline(j && j.data && j.data.klines);
+        if (rows.length >= 30) return { rows, source: 'eastmoney' };
+      } catch (e) { /* fallback */ }
+    }
+    const kSym = entry && entry.klineSym ? entry.klineSym : (market === 'hk' ? 'hk' + code : 'us' + (txCode || code));
+    try {
+      let j = null;
+      try { j = await fetchJson(`https://proxy.finance.qq.com/ifzqgtimg/appstock/app/fqkline/get?param=${encodeURIComponent(kSym)},day,,,640,qfq`, { timeout: 10000 }); }
+      catch (e) { j = await fetchJson(`https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${encodeURIComponent(kSym)},day,,,640,qfq`, { timeout: 10000 }); }
+      const dd = j && j.data && j.data[kSym];
+      const arr = dd ? (dd.qfqday || dd.day || []) : [];
+      const rows = parseTxKlineRows(arr);
+      if (rows.length >= 30) return { rows, source: 'tencent' };
+    } catch (e) { /* fallback */ }
+    if (market === 'us') {
+      const arr = await sinaUsKline(code);
+      const rows = arr.map((x) => ({ date: String(x.d || '').slice(0, 10), open: Number(x.o), close: Number(x.c), high: Number(x.h), low: Number(x.l), volume: Number(x.v) || 0 }))
+        .filter((r) => r.date && isFinite(r.close) && r.close > 0).map((r) => { r.high = Math.max(r.high, r.open, r.close); r.low = Math.min(r.low, r.open, r.close); return r; }).sort((a, b) => a.date.localeCompare(b.date)).slice(-900);
+      if (rows.length >= 30) return { rows, source: 'sina' };
+    }
+    throw new Error('历史日线获取失败（接口可能限流，请稍后重试）');
+  }
+  function hmToIdx(hm) {
+    const s = String(hm || '').replace(':', '');
+    const hh = Number(s.slice(0, 2)), mm = Number(s.slice(2, 4));
+    if (!isFinite(hh) || !isFinite(mm)) return 0;
+    const t = hh * 60 + mm;
+    if (t <= 11 * 60 + 30) return clampN(t - 570, 0, 120);
+    return clampN(120 + (t - 780), 120, 240);
+  }
+  async function fetchGlobalTrends(market, entry, code) {
+    if (entry && entry.emSecid) {
+      try {
+        const j = await emFetch(`${EM}/api/qt/stock/trends2/get?secid=${entry.emSecid}&fields1=f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13&fields2=f51,f52,f53,f54,f55,f56,f57,f58&ndays=1&iscr=0`, { retries: 0, timeout: 6000 });
+        const d = j && j.data;
+        if (d && Array.isArray(d.trends) && d.trends.length > 1) {
+          const seen = new Set();
+          const points = d.trends.map((line) => {
+            const a = String(line).split(',');
+            const hm = String(a[0]).slice(11, 16);
+            const idx = hmToIdx(hm);
+            return { time: a[0], hm, idx, price: Number(a[2]), high: Number(a[3]), low: Number(a[4]), vol: Number(a[5]) || 0, amount: Number(a[6]) || 0, avg: Number(a[7]) };
+          }).filter((p) => { if (!isFinite(p.price) || p.price <= 0 || seen.has(p.idx)) return false; seen.add(p.idx); return true; });
+          if (points.length >= 20) return { date: String(d.trends[0]).slice(0, 10), preClose: Number(d.preClose), points: points.slice().sort((a, b) => a.idx - b.idx), source: 'eastmoney' };
+        }
+      } catch (e) { /* fallback */ }
+    }
+    if (market === 'hk') {
+      try {
+        let j = null;
+        try { j = await fetchJson(`https://proxy.finance.qq.com/ifzqgtimg/appstock/app/minute/query?code=hk${code}`, { timeout: 8000 }); }
+        catch (e) { j = await fetchJson(`https://web.ifzq.gtimg.cn/appstock/app/minute/query?code=hk${code}`, { timeout: 8000 }); }
+        const dd = j && j.data && j.data['hk' + code];
+        if (dd && dd.data && Array.isArray(dd.data.data) && dd.data.data.length > 1) {
+          const dateRaw = String(dd.data.date || '').replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3');
+          let pv = 0, pa = 0; const seen = new Set(); const points = [];
+          dd.data.data.forEach((line) => {
+            const a = String(line).trim().split(/\s+/);
+            if (a.length < 4) return;
+            const hm = a[0], price = Number(a[1]), cvol = Number(a[2]), camt = Number(a[3]);
+            if (!isFinite(price) || price <= 0) return;
+            const idx = hmToIdx(hm);
+            const vol = Math.max(0, cvol - pv), amt = Math.max(0, camt - pa);
+            const avg = cvol > 0 ? camt / cvol : price;
+            pv = cvol; pa = camt;
+            if (seen.has(idx)) return; seen.add(idx);
+            points.push({ time: dateRaw + ' ' + hm.slice(0, 2) + ':' + hm.slice(2, 4), hm: hm.slice(0, 2) + ':' + hm.slice(2, 4), idx, price, high: null, low: null, vol, amount: amt, avg });
+          });
+          if (points.length >= 20) {
+            let preClose = null;
+            const rawQt = dd.qt && dd.qt['hk' + code];
+            if (Array.isArray(rawQt)) preClose = numOrNull(rawQt[4]);
+            return { date: dateRaw, preClose, points, source: 'tencent' };
+          }
+        }
+      } catch (e) { /* ignore */ }
+    }
+    return null;
+  }
+  async function loadGlobalBench(market) {
+    const today = marketNow(market).date;
+    const c = G.bench[market];
+    if (c && c.date === today) return c;
+    let rows = null;
+    if (market === 'hk') {
+      for (const host of ['https://proxy.finance.qq.com/ifzqgtimg', 'https://web.ifzq.gtimg.cn']) {
+        try {
+          const j = await fetchJson(`${host}/appstock/app/kline/kline?param=hkHSI,day,,,640`, { timeout: 9000 });
+          const dd = j && j.data && j.data.hkHSI;
+          rows = parseTxKlineRows(dd && dd.day);
+          if (rows && rows.length >= 60) break;
+        } catch (e) { rows = null; }
+      }
+      if (!rows || rows.length < 60) {
+        try {
+          const j = await emFetch(`${EM_HIS}/api/qt/stock/kline/get?secid=100.HSI&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56&klt=101&fqt=1&beg=0&end=20500101`, { retries: 0, timeout: 6000 });
+          rows = parseEmKline(j && j.data && j.data.klines);
+        } catch (e) { rows = null; }
+      }
+    } else {
+      for (const host of ['https://proxy.finance.qq.com/ifzqgtimg', 'https://web.ifzq.gtimg.cn']) {
+        try {
+          const j = await fetchJson(`${host}/appstock/app/fqkline/get?param=usSPY.AM,day,,,640,qfq`, { timeout: 9000 });
+          const dd = j && j.data && j.data['usSPY.AM'];
+          rows = parseTxKlineRows(dd && (dd.qfqday || dd.day));
+          if (rows && rows.length >= 60) break;
+        } catch (e) { rows = null; }
+      }
+      if (!rows || rows.length < 60) {
+        try {
+          const j = await emFetch(`${EM_HIS}/api/qt/stock/kline/get?secid=107.SPY&fields1=f1,f2,f3,f4,f5,f6&fields2=f51,f52,f53,f54,f55,f56&klt=101&fqt=1&beg=0&end=20500101`, { retries: 0, timeout: 6000 });
+          rows = parseEmKline(j && j.data && j.data.klines);
+        } catch (e) { rows = null; }
+      }
+    }
+    if (!rows || rows.length < 60) throw new Error('基准指数日线暂不可用');
+    const out = { rows, name: market === 'hk' ? '恒生指数' : '标普500', date: today };
+    G.bench[market] = out;
+    return out;
+  }
+
+  /* ---------------- global market state ---------------- */
+  function emptyMarket(mk) {
+    return {
+      market: mk, stocks: [], byCode: new Map(), indices: [], regime: null,
+      model: null, modelMeta: null, source: '', lastFastOk: 0, lastFullOk: 0,
+      lastFast: 0, lastFull: 0, lastRegime: 0, busyFast: false, busyFull: false, busyRegime: false,
+      loading: false, initialized: false, error: '',
+      filters: { search: '', filter: 'all', sort: 'pct', page: 1, pageSize: 100 },
+    };
+  }
+  const G = {
+    active: 'a', auto: true,
+    markets: { hk: emptyMarket('hk'), us: emptyMarket('us') },
+    universe: { hk: null, us: null },
+    bench: {},
+    watch: loadWatchSet(),
+  };
+
+  function mk() { return G.markets[G.active]; }
+  function gAlert(kind, msg) {
+    const el = document.getElementById('gAlert');
+    if (!el) return;
+    el.innerHTML = msg ? `<div class="alert ${kind}" style="margin-bottom:10px">${msg}</div>` : '';
+  }
+
+  function computeGStrength(s) {
+    if (s.price == null || s.pct == null) return null;
+    const pos = (s.high != null && s.low != null && s.high > s.low) ? clampN((s.price - s.low) / (s.high - s.low), 0, 1) : 0.5;
+    const pctScore = clampN((s.pct + 6) / 12, 0, 1);
+    const amt = s.amount != null ? clampN(Math.log10(Math.max(1, s.amount)) / 10, 0, 1) : 0.2;
+    const to = s.turnover != null ? clampN(s.turnover / 8, 0, 1) : 0.2;
+    const amp = s.amplitude != null ? clampN(s.amplitude / 15, 0, 1) : 0.2;
+    const hiPos = (s.hi52 != null && s.lo52 != null && s.hi52 > s.lo52) ? clampN((s.price - s.lo52) / (s.hi52 - s.lo52), 0, 1) : 0.5;
+    const score = pctScore * 28 + pos * 16 + amt * 16 + to * 14 + amp * 10 + hiPos * 16;
+    return Math.round(clampN(score, 0, 100));
+  }
+  function isGBull(m) { return !!(m && m.up != null && m.score != null && m.up >= 0.55 && m.score >= 55); }
+  function gModelOf(code) { const m = mk(); return m.model && m.model.stocks ? m.model.stocks[code] : null; }
+
+  /* ---------------- global market rendering ---------------- */
+  function renderGStatus() {
+    if (G.active === 'a') return;
+    const m = mk();
+    const st = marketStatus(G.active);
+    const t = marketNow(G.active);
+    const dot = document.getElementById('gDot'), lbl = document.getElementById('gLabel'), clk = document.getElementById('gClock');
+    if (dot) dot.className = 'ms-dot ' + st.cls;
+    if (lbl) lbl.textContent = `${MARKET_LABEL[G.active]} · ${st.label}`;
+    if (clk) {
+      if (G.active === 'us') {
+        const bj = (function () { const d = new Date(Date.now() + 8 * 3600 * 1000); return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()); })();
+        clk.textContent = `美东 ${t.time} · 北京 ${bj}`;
+      } else {
+        clk.textContent = `北京时间 ${t.time}`;
+      }
+    }
+    const upd = document.getElementById('gUpdated');
+    if (upd) {
+      if (m.error && m.lastFullOk) upd.innerHTML = `<span class="warn">数据可能延迟</span> · 上次成功 ${new Date(m.lastFullOk).toLocaleTimeString('zh-CN', { hour12: false })}`;
+      else if (m.lastFullOk) upd.textContent = `全盘更新 ${new Date(m.lastFullOk).toLocaleTimeString('zh-CN', { hour12: false })}${m.lastFastOk ? ' · 指数 ' + new Date(m.lastFastOk).toLocaleTimeString('zh-CN', { hour12: false }) : ''}`;
+      else if (m.lastFastOk) upd.textContent = `指数已更新 ${new Date(m.lastFastOk).toLocaleTimeString('zh-CN', { hour12: false })}`;
+      else upd.textContent = m.loading ? '正在加载…' : '尚未更新';
+    }
+    const next = document.getElementById('gNext');
+    if (next) {
+      if (!G.auto) next.textContent = '自动刷新已关闭';
+      else if (st.open) next.textContent = '交易时段自动刷新中（约 15–60 秒）';
+      else next.textContent = nextEventG(G.active);
+    }
+  }
+  function nextEventG(mk) {
+    const t = marketNow(mk), st = marketStatus(mk);
+    const fmt = (mins) => { const x = Math.max(0, mins); return pad2(Math.floor(x / 60)) + ':' + pad2(x % 60); };
+    const m = t.minutes;
+    if (t.day === 0 || t.day === 6) return '周末休市 · 下个交易日开盘';
+    if (mk === 'hk') {
+      if (m < 9 * 60 + 30) return `距开盘 ${fmt(9 * 60 + 30 - m)}`;
+      if (st.open) return m < 12 * 60 ? `距午间休市 ${fmt(12 * 60 - m)}` : `距收盘 ${fmt(16 * 60 - m)}`;
+      if (st.code === 'lunch') return `距下午开盘 ${fmt(13 * 60 - m)}`;
+      return '已收盘 · 下个交易日 09:30 开盘（北京时间）';
+    }
+    if (m < 9 * 60 + 30) return `距开盘 ${fmt(9 * 60 + 30 - m)}（美东）`;
+    if (st.open) return `距收盘 ${fmt(16 * 60 - m)}（美东）`;
+    return '已收盘 · 下个交易日 09:30 开盘（美东）';
+  }
+  function renderGIndices() {
+    const el = document.getElementById('gIdxStrip');
+    if (!el) return;
+    const m = mk();
+    if (!m.indices.length) return;
+    el.innerHTML = m.indices.map((x) => {
+      const cls = pctClass(x.pct);
+      return `<div class="idx-card">
+        <div class="ic-name"><span>${esc(x.short)}</span><small>${esc(x.sub || '')}</small></div>
+        <div class="ic-price ${cls}">${fmtIdx(x.price)}</div>
+        <div class="ic-sub"><span class="${cls}">${fmtSignedPct(x.pct)}</span><span class="ic-amt">${x.high != null ? fmtIdx(x.low) + ' – ' + fmtIdx(x.high) : fmtSignedPct(x.change)}</span></div>
+      </div>`;
+    }).join('');
+  }
+  function computeGBreadth() {
+    const arr = mk().stocks;
+    let up = 0, down = 0, flat = 0, na = 0, strong = 0, weak = 0, amount = 0;
+    const buckets = [0, 0, 0, 0, 0, 0, 0]; // >5, 1~5, 0~1, flat, -1~0, -5~-1, <-5
+    const pcts = [];
+    arr.forEach((s) => {
+      if (s.amount) amount += s.amount;
+      if (s.price == null || s.pct == null || !(s.volume > 0)) { na++; return; }
+      pcts.push(s.pct);
+      if (s.pct > 0) up++; else if (s.pct < 0) down++; else flat++;
+      if (s.pct > 5) strong++;
+      if (s.pct < -5) weak++;
+      if (s.pct > 5) buckets[0]++;
+      else if (s.pct > 1) buckets[1]++;
+      else if (s.pct > 0) buckets[2]++;
+      else if (s.pct === 0) buckets[3]++;
+      else if (s.pct >= -1) buckets[4]++;
+      else if (s.pct >= -5) buckets[5]++;
+      else buckets[6]++;
+    });
+    const total = up + down + flat || 1;
+    const med = median(pcts);
+    const ratio = up / total;
+    let score = 50 + (ratio - 0.5) * 70 + clampN(med == null ? 0 : med, -5, 5) * 4 + clampN((strong - weak) / Math.max(1, total) * 100 / 8, -1, 1) * 12;
+    score = Math.round(clampN(score, 0, 100));
+    const label = score >= 75 ? '火热' : score >= 60 ? '偏暖' : score >= 45 ? '中性' : score >= 30 ? '偏冷' : '冰点';
+    return { up, down, flat, na, strong, weak, amount, med, score, label, buckets, totalStocks: arr.length, valid: total };
+  }
+  function renderGBreadth() {
+    const box = document.getElementById('gBreadthBox'), badge = document.getElementById('gBreadthBadge');
+    if (!box) return;
+    const m = mk();
+    if (!m.stocks.length) { box.innerHTML = '<div class="mini-note">正在加载全盘快照…</div>'; return; }
+    const b = computeGBreadth();
+    if (badge) { badge.className = 'badge ' + (b.score >= 60 ? 'ok' : b.score >= 45 ? 'warn' : 'bad'); badge.textContent = `情绪 ${b.score} · ${b.label}`; }
+    const cols = ['#d92d20', '#f07b6a', '#f5b5ac', '#cbd5e1', '#9dd6b6', '#3f9d6b', '#067647'];
+    const names = ['涨超5%', '1~5%', '0~1%', '平盘', '-1~0%', '-5~-1%', '跌超5%'];
+    const totB = b.buckets.reduce((s, v) => s + v, 0) || 1;
+    const cur = mk() && mk().stocks[0] ? (mk().stocks[0].currency || (G.active === 'hk' ? 'HKD' : 'USD')) : (G.active === 'hk' ? 'HKD' : 'USD');
+    box.innerHTML = `
+      <div class="breadth-top">
+        <div>
+          <div class="sent-num">${b.score}<span style="font-size:13px;font-weight:600;color:var(--muted)"> / 100 · ${b.label}</span></div>
+          <div class="sent-label">${MARKET_LABEL[G.active]}盘面情绪温度（规则化盘口指标，非涨跌预测）</div>
+          <div class="sent-bar"><i style="left:${b.score}%"></i></div>
+        </div>
+        <div class="updown">
+          <div class="ud-box"><span>上涨</span><b class="up">${b.up}</b><small>${(b.up / b.totalStocks * 100).toFixed(1)}%</small></div>
+          <div class="ud-box"><span>下跌</span><b class="down">${b.down}</b><small>${(b.down / b.totalStocks * 100).toFixed(1)}%</small></div>
+          <div class="ud-box"><span>平盘</span><b class="neutral">${b.flat}</b><small>停牌/无报价 ${b.na}</small></div>
+        </div>
+      </div>
+      <div class="stat-row">
+        <div class="st"><span>涨跌中位数</span><b class="${pctClass(b.med)}">${fmtSignedPct(b.med)}</b></div>
+        <div class="st"><span>涨超5% / 跌超5%</span><b><span class="up">${b.strong}</span> / <span class="down">${b.weak}</span></b></div>
+        <div class="st"><span>全市场成交额</span><b>${fmtAmount(b.amount)} ${cur}</b></div>
+        <div class="st"><span>覆盖股票</span><b>${b.totalStocks.toLocaleString()} 只</b></div>
+      </div>
+      <div>
+        <div class="dist-bar">${b.buckets.map((v, i) => `<i style="width:${(v / totB * 100).toFixed(2)}%;background:${cols[i]}" title="${names[i]}：${v} 只"></i>`).join('')}</div>
+        <div class="dist-legend" style="margin-top:5px">${names.map((nm, i) => `<span><em style="background:${cols[i]}"></em>${nm} ${b.buckets[i]}</span>`).join('')}</div>
+      </div>
+      <div class="mini-note" style="margin-top:0">共统计 ${b.totalStocks.toLocaleString()} 只${MARKET_LABEL[G.active]}普通股 · 数据源：腾讯行情（免费公开接口，实时快照）· 广度/情绪为规则化统计，不是涨跌预测。</div>`;
+  }
+  function renderGRegime() {
+    const box = document.getElementById('gRegimeBox'), badge = document.getElementById('gRegimeBadge');
+    if (!box) return;
+    const r = mk().regime;
+    if (!r) { box.innerHTML = '<div class="mini-note">指数趋势数据暂不可用（稍后自动重试）。</div>'; return; }
+    if (badge) { badge.className = 'badge ' + (r.dir === 1 ? 'bad' : r.dir === -1 ? 'ok' : 'warn'); badge.textContent = r.label; }
+    box.innerHTML = `
+      <div class="regime-line"><span class="trend-badge ${r.cls === 'up' ? 'up' : r.cls === 'down' ? 'down' : 'flat'}" style="margin:0">${esc(r.label)}</span><span class="sub">${esc(r.benchName)} · 日线 · ${esc(r.date || '')}</span></div>
+      <div class="kv2"><span>收盘 / SMA20 / SMA60</span><b>${fmtIdx(r.close)} / ${fmtIdx(r.sma20)} / ${fmtIdx(r.sma60)}</b></div>
+      <div class="kv2"><span>20 日 / 60 日涨跌</span><b><span class="${pctClass(r.ret20)}">${fmtSignedPct(r.ret20)}</span> / <span class="${pctClass(r.ret60)}">${fmtSignedPct(r.ret60)}</span></b></div>
+      <div class="kv2"><span>20 日年化波动 / 距 60 日高点</span><b>${r.vol == null ? '—' : (r.vol * 100).toFixed(1) + '%'} / ${r.dd == null ? '—' : fmtSignedPct(r.dd * 100)}</b></div>
+      <div class="mini-note" style="margin-top:4px">大盘趋势用 ${esc(r.benchName)} 日线规则判断（价格 / SMA20 / SMA60 / SMA20 斜率）；仅作市场环境参考。</div>`;
+  }
+  function renderGMovers() {
+    const box = document.getElementById('gMoversBox');
+    if (!box) return;
+    const m = mk();
+    const top = m.stocks.filter((s) => s.price > 0 && s.pct != null && s.pct > 0).sort((a, b) => b.pct - a.pct).slice(0, 6);
+    if (!top.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<h4>领涨股 · Top ${top.length}</h4><div class="lp-list">${top.map((s) => `
+      <div class="lp-item g-mover" data-gopen="${esc(s.code)}" style="cursor:pointer">
+        <b>${esc(s.name)}</b><span class="lp-ind">${esc(s.code)}</span>
+        <span>${fmtPrice(s.price)}</span><span class="lp-tag">${esc(fmtSignedPct(s.pct))}</span>
+      </div>`).join('')}</div>`;
+  }
+  function renderGModelNote() {
+    const el = document.getElementById('gModelNote');
+    if (!el) return;
+    const m = mk();
+    if (m.modelMeta) {
+      el.innerHTML = `每日模型数据：交易日 ${esc(m.modelMeta.tradeDate || '—')} · h=${m.modelMeta.horizon} 日 · 覆盖 ${Number(m.modelMeta.covered).toLocaleString()} 只 / ${Number(m.modelMeta.universe).toLocaleString()}（${esc(m.modelMeta.pool || '重点池')}）${m.modelMeta.aucMedian != null ? ' · OOS AUC 中位 ' + Number(m.modelMeta.aucMedian).toFixed(3) : ''} · 实时快照来自腾讯行情`;
+    } else {
+      el.textContent = `全盘实时快照来自腾讯行情；每日模型数据（data/screener_${G.active}.json）加载中或暂不可用：趋势评分列暂显示 —。`;
+    }
+  }
+  function getGFiltered() {
+    const m = mk(), f = m.filters;
+    const q = f.search.trim().toLowerCase();
+    let arr = m.stocks;
+    if (f.filter === 'watch') arr = arr.filter((s) => G.watch.has(s.code));
+    else if (f.filter === 'strong') arr = arr.filter((s) => s.pct != null && s.pct > 5);
+    else if (f.filter === 'weak') arr = arr.filter((s) => s.pct != null && s.pct < -5);
+    else if (f.filter === 'amount') arr = arr.filter((s) => s.amount != null && s.amount > 1e8);
+    else if (f.filter === 'turnover') arr = arr.filter((s) => s.turnover != null && s.turnover > 2);
+    else if (f.filter === 'bull') arr = arr.filter((s) => isGBull(gModelOf(s.code)));
+    if (q) arr = arr.filter((s) => s.code.toLowerCase().indexOf(q) >= 0 || String(s.name || '').toLowerCase().indexOf(q) >= 0);
+    const key = f.sort;
+    const val = (s) => {
+      if (key === 'score') { const mm = gModelOf(s.code); return mm && mm.score != null ? mm.score : null; }
+      return s[key];
+    };
+    return arr.slice().sort((a, b) => {
+      const va = val(a), vb = val(b);
+      if (va == null && vb == null) return (a.code || '').localeCompare(b.code || '');
+      if (va == null) return 1;
+      if (vb == null) return -1;
+      if (vb !== va) return vb - va;
+      return Math.abs(b.pct || 0) - Math.abs(a.pct || 0);
+    });
+  }
+  function renderGPager(total, pages, pageSize) {
+    const el = document.getElementById('gPager');
+    if (!el) return;
+    const m = mk();
+    const cur = m.filters.page;
+    if (!m.stocks.length) { el.innerHTML = ''; return; }
+    const nums = new Set([1, pages, cur - 1, cur, cur + 1]);
+    const list = Array.from(nums).filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+    let btns = `<button class="pg-btn" data-page="${cur - 1}" ${cur <= 1 ? 'disabled' : ''}>上一页</button>`;
+    let prev = 0;
+    list.forEach((n) => {
+      if (n - prev > 1) btns += '<span style="padding:0 2px;color:var(--muted2)">…</span>';
+      btns += `<button class="pg-btn${n === cur ? ' active' : ''}" data-page="${n}">${n}</button>`;
+      prev = n;
+    });
+    btns += `<button class="pg-btn" data-page="${cur + 1}" ${cur >= pages ? 'disabled' : ''}>下一页</button>`;
+    el.innerHTML = `<span>第 ${cur} / ${pages} 页 · 筛选后 ${total.toLocaleString()} 只 · 每页 ${pageSize} 条</span><div class="pg-btns">${btns}</div>`;
+  }
+  function renderGTable() {
+    const tbody = document.getElementById('gTbody'), count = document.getElementById('gCount');
+    if (!tbody) return;
+    const m = mk(), f = m.filters;
+    const arr = getGFiltered();
+    const pageSize = f.pageSize || 100;
+    const pages = Math.max(1, Math.ceil(arr.length / pageSize));
+    f.page = clampN(f.page, 1, pages);
+    const rows = arr.slice((f.page - 1) * pageSize, f.page * pageSize);
+    if (count) count.textContent = `${arr.length.toLocaleString()} 只（全盘 ${m.stocks.length.toLocaleString()} 只）`;
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="14" class="mkt-empty">${m.stocks.length ? (f.filter === 'bull' && !m.model ? '模型数据尚未生成，暂时无法按「模型看多」筛选。' : '没有符合条件的股票，试试调整筛选或搜索条件。') : (m.loading ? '正在加载全盘快照…' : '暂无数据')}</td></tr>`;
+    } else {
+      tbody.innerHTML = rows.map((s) => {
+        const mod = gModelOf(s.code);
+        const cls = pctClass(s.pct);
+        const watched = G.watch.has(s.code);
+        const tags = [];
+        if (isGBull(mod)) tags.push('<span class="sig-tag bull">模型偏多</span>');
+        const scoreCell = mod && mod.score != null ? `<b>${mod.score}</b><span class="mini-bar"><i style="width:${clampN(mod.score, 0, 100)}%"></i></span>` : '<span class="muted">—</span>';
+        const strengthCell = s.strength != null ? `${s.strength}<span class="mini-bar"><i style="width:${s.strength}%"></i></span>` : '—';
+        const title = mod ? ` title="P(5日成本后上涨)=${(mod.up * 100).toFixed(1)}%${mod.auc != null ? ' · OOS AUC ' + Number(mod.auc).toFixed(3) : ''}${mod.regime ? ' · ' + mod.regime : ''}"` : '';
+        return `<tr data-code="${esc(s.code)}">
+          <td><button class="star-btn${watched ? ' on' : ''}" type="button" data-gstar="${esc(s.code)}" title="${watched ? '取消自选' : '加入自选'}">${watched ? '★' : '☆'}</button></td>
+          <td><span class="code">${esc(s.code)}</span></td>
+          <td class="name-cell"><button class="nm" type="button" data-gopen="${esc(s.code)}">${esc(s.name)}</button> ${tags.join(' ')}</td>
+          <td class="num ${cls}">${fmtPrice(s.price)}</td>
+          <td class="num ${cls}"><b>${fmtSignedPct(s.pct)}</b></td>
+          <td class="num">${fmtAmountShort(s.amount)}</td>
+          <td class="num">${fmtVol(s.volume)}</td>
+          <td class="num">${s.turnover == null ? '—' : s.turnover.toFixed(2) + '%'}</td>
+          <td class="num">${s.amplitude == null ? '—' : s.amplitude.toFixed(2) + '%'}</td>
+          <td class="num">${s.pe == null ? '—' : (s.pe > 0 ? s.pe.toFixed(1) : '亏损')}</td>
+          <td class="num">${fmtCap(s.totalCap, s.currency)}</td>
+          <td class="num">${strengthCell}</td>
+          <td class="num"${title}>${scoreCell}</td>
+          <td><button class="btn tiny" type="button" data-gopen="${esc(s.code)}">深度分析</button></td>
+        </tr>`;
+      }).join('');
+    }
+    renderGPager(arr.length, pages, pageSize);
+  }
+
+  /* ---------------- global market loaders ---------------- */
+  async function refreshGFast(silent) {
+    const m = mk();
+    if (m.busyFast) return;
+    m.busyFast = true; m.lastFast = Date.now();
+    try {
+      const defs = G_INDICES[G.active];
+      const map = await txBatch(defs.map((x) => x.sym));
+      const arr = [];
+      defs.forEach((d) => {
+        const q = map.get(d.sym);
+        if (q && q.price != null) arr.push({ sym: d.sym, short: d.short, sub: d.sub, price: q.price, pct: q.pct, change: q.change, high: q.high, low: q.low });
+      });
+      if (arr.length) { m.indices = arr; m.lastFastOk = Date.now(); renderGIndices(); renderGStatus(); }
+    } catch (e) {
+      if (!silent) gAlert('warn', `指数刷新失败：${esc(e.message || e)}（可能限流，稍后自动重试）`);
+    } finally { m.busyFast = false; }
+  }
+  async function refreshGModel() {
+    const m = mk(), market = G.active;
+    try {
+      const j = await fetchJson(`data/screener_${market}.json?v=${Math.floor(Date.now() / 600000)}`, { timeout: 10000 });
+      if (m !== mk()) return;
+      if (j && j.stocks && typeof j.stocks === 'object') {
+        m.model = j;
+        m.modelMeta = { tradeDate: j.tradeDate || '', horizon: j.horizon || 5, covered: Object.keys(j.stocks).length, universe: j.universe || 0, aucMedian: j.aucMedian, pool: j.pool || '' };
+      }
+    } catch (e) { /* optional */ }
+    renderGModelNote(); renderGTable();
+  }
+  async function refreshGRegime() {
+    const m = mk(), market = G.active;
+    if (m.busyRegime) return;
+    m.busyRegime = true; m.lastRegime = Date.now();
+    try {
+      const bench = await loadGlobalBench(market);
+      if (m !== mk()) return;
+      const recent = bench.rows.slice(-500);
+      const ind = computeIndicators(recent);
+      const i = recent.length - 1;
+      const reg = trendRegime(ind, i);
+      const ret20 = ind.ret20[i];
+      const ret60 = i >= 60 ? recent[i].close / recent[i - 60].close - 1 : null;
+      const vol = ind.vol20[i] != null ? ind.vol20[i] * Math.sqrt(252) : null;
+      const dd = ind.drawdown60[i];
+      m.regime = {
+        label: reg.label, cls: reg.cls, dir: reg.dir, close: recent[i].close, date: recent[i].date,
+        ret20, ret60, vol, dd, sma20: ind.sma20[i], sma60: ind.sma60[i],
+        benchName: market === 'hk' ? '恒生指数' : '标普500（SPY 代理）',
+      };
+      renderGRegime();
+    } catch (e) { renderGRegime(); }
+    finally { m.busyRegime = false; }
+  }
+  async function refreshGFull(initial) {
+    const m = mk(), market = G.active;
+    if (m.busyFull) return;
+    m.busyFull = true; m.loading = true; m.lastFull = Date.now();
+    const tbody = document.getElementById('gTbody');
+    if (initial && tbody && !m.stocks.length) tbody.innerHTML = '<tr><td colspan="14" class="mkt-empty">正在加载全盘行情…</td></tr>';
+    try {
+      const uni = await ensureUniverse(market);
+      const stocks = uni.stocks || [];
+      const map = await txBatch(stocks.map((s) => s[0]), (done, total) => {
+        const el = document.getElementById('gModelNote');
+        if (el) el.textContent = `正在加载${MARKET_LABEL[market]}全盘快照… ${done}/${total} 批`;
+      });
+      const list = [];
+      stocks.forEach((s) => {
+        const q = map.get(s[0]);
+        if (!q || q.price == null || !(q.price > 0)) return;
+        const o = {
+          code: s[1], name: q.name || s[2], txSym: s[0], emSecid: s[3] || '', klineSym: s[4] || '',
+          price: q.price, pct: q.pct, change: q.change, prevClose: q.prevClose, open: q.open, high: q.high, low: q.low,
+          volume: q.volume, amount: q.amount, turnover: q.turnover, amplitude: q.amplitude, pe: q.pe,
+          totalCap: q.totalCap, floatCap: q.floatCap, hi52: q.hi52, lo52: q.lo52, pb: q.pb,
+          volumeRatio: q.volumeRatio, currency: q.currency || (market === 'hk' ? 'HKD' : 'USD'),
+          market, source: 'tencent',
+        };
+        o.strength = computeGStrength(o);
+        list.push(o);
+      });
+      if (!list.length) throw new Error('未获取到有效行情（可能被限流）');
+      if (m !== mk()) return;
+      m.stocks = list; m.byCode = new Map(list.map((s) => [s.code, s]));
+      m.source = 'tencent'; m.error = '';
+      m.lastFullOk = Date.now(); m.initialized = true;
+      gAlert('', '');
+      renderGBreadth(); renderGTable(); renderGMovers(); renderGModelNote(); renderGStatus();
+    } catch (e) {
+      m.error = String(e.message || e);
+      if (m.stocks.length) {
+        gAlert('warn', `${MARKET_LABEL[market]}全盘快照刷新失败（${esc(m.error)}），当前显示上一次成功数据。交易时段会自动重试，也可以点「立即刷新」。`);
+        renderGTable();
+      } else {
+        gAlert('bad', `${MARKET_LABEL[market]}全盘行情加载失败：${esc(m.error)}。可能是接口限流或网络问题，请点「立即刷新」重试。`);
+        if (tbody) tbody.innerHTML = '<tr><td colspan="14" class="mkt-empty">加载失败，点击右上角「立即刷新」重试。</td></tr>';
+      }
+      throw e;
+    } finally {
+      m.busyFull = false; m.loading = false; renderGStatus();
+    }
+  }
+  let loadSeq = 0;
+  async function loadMarket(market) {
+    if (G.active !== market) return;
+    const m = G.markets[market];
+    const seq = ++loadSeq;
+    renderGStatus();
+    refreshGModel();
+    refreshGFast(true);
+    refreshGRegime();
+    try { await refreshGFull(true); }
+    catch (e) { /* alert rendered */ }
+    if (seq !== loadSeq) return;
+  }
+  function bindGlobalUI() {
+    const sw = document.getElementById('mktSwitch');
+    if (sw) {
+      sw.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-market]');
+        if (!b) return;
+        switchMarket(b.dataset.market);
+      });
+    }
+    const on = (id, ev, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(ev, fn); };
+    let searchTimer = null;
+    on('gSearch', 'input', (e) => {
+      clearTimeout(searchTimer);
+      const v = e.target.value;
+      searchTimer = setTimeout(() => { mk().filters.search = v; mk().filters.page = 1; renderGTable(); }, 180);
+    });
+    on('gSort', 'change', (e) => { mk().filters.sort = e.target.value; mk().filters.page = 1; renderGTable(); });
+    on('gPageSize', 'change', (e) => { mk().filters.pageSize = parseInt(e.target.value, 10) || 100; mk().filters.page = 1; renderGTable(); });
+    on('gFilters', 'click', (e) => {
+      const b = e.target.closest('button[data-filter]');
+      if (!b) return;
+      mk().filters.filter = b.dataset.filter;
+      mk().filters.page = 1;
+      document.querySelectorAll('#gFilters .fchip').forEach((x) => x.classList.toggle('active', x === b));
+      renderGTable();
+    });
+    on('gPager', 'click', (e) => {
+      const b = e.target.closest('button[data-page]');
+      if (!b || b.disabled) return;
+      mk().filters.page = parseInt(b.dataset.page, 10) || 1;
+      renderGTable();
+      const wrap = document.querySelector('#marketG .mkt-table-card');
+      if (wrap) wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    on('gTbody', 'click', (e) => {
+      const star = e.target.closest('[data-gstar]');
+      if (star) {
+        const code = star.dataset.gstar;
+        if (G.watch.has(code)) G.watch.delete(code); else G.watch.add(code);
+        saveWatchSet(G.watch); renderGTable(); return;
+      }
+      const open = e.target.closest('[data-gopen]');
+      if (open) { e.preventDefault(); if (window.SL_openStock) window.SL_openStock(open.dataset.gopen); }
+    });
+    on('gMoversBox', 'click', (e) => {
+      const it = e.target.closest('[data-gopen]');
+      if (it && window.SL_openStock) window.SL_openStock(it.dataset.gopen);
+    });
+    on('gExport', 'click', () => {
+      const arr = getGFiltered();
+      if (!arr.length) { gAlert('warn', '当前筛选没有可导出的股票。'); return; }
+      const rows = [['market', 'code', 'name', 'price', 'pct', 'change', 'amount', 'volume', 'turnover', 'amplitude', 'pe', 'market_cap', 'currency', 'strength', 'model_score', 'model_prob_up']];
+      arr.forEach((s) => {
+        const mm = gModelOf(s.code);
+        rows.push([G.active, s.code, s.name, s.price, s.pct, s.change, s.amount, s.volume, s.turnover, s.amplitude, s.pe, s.totalCap, s.currency, s.strength, mm ? mm.score : '', mm ? mm.up : '']);
+      });
+      const csv = rows.map((r) => r.map((v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `stocklens_${G.active}_${marketNow(G.active).date}.csv`; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    on('gRefresh', 'click', () => {
+      refreshGFast(false); refreshGFull(false).catch(() => {}); refreshGRegime();
+    });
+    const auto = document.getElementById('gAuto');
+    if (auto) auto.addEventListener('change', (e) => { G.auto = e.target.checked; renderGStatus(); });
+  }
+
+  function switchMarket(market) {
+    const target = market === 'hk' || market === 'us' ? market : 'a';
+    G.active = target;
+    document.querySelectorAll('#mktSwitch button[data-market]').forEach((b) => b.classList.toggle('active', b.dataset.market === target));
+    const a = document.getElementById('marketA'), g = document.getElementById('marketG');
+    if (a) a.classList.toggle('hidden', target !== 'a');
+    if (g) g.classList.toggle('hidden', target === 'a');
+    if (target === 'a') {
+      if (window.SL_reloadWatch) window.SL_reloadWatch();
+      return;
+    }
+    G.watch = loadWatchSet();
+    // Reset per-market filters/UI to this market's state
+    const m = G.markets[target];
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    setVal('gSearch', m.filters.search); setVal('gSort', m.filters.sort); setVal('gPageSize', String(m.filters.pageSize));
+    document.querySelectorAll('#gFilters .fchip').forEach((x) => x.classList.toggle('active', x.dataset.filter === m.filters.filter));
+    renderGStatus(); renderGIndices(); renderGBreadth(); renderGRegime(); renderGMovers(); renderGModelNote(); renderGTable();
+    if (!m.initialized && !m.loading) {
+      m.loading = true;
+      ensureUniverse(target).then(() => loadMarket(target)).catch((e) => {
+        m.loading = false;
+        gAlert('bad', `${MARKET_LABEL[target]}数据加载失败：${esc(e.message || e)}。请检查网络或稍后重试。`);
+        renderGStatus();
+      }).finally(() => { m.loading = false; });
+    } else if (m.initialized) {
+      renderGStatus();
+    }
+  }
+
+  /* ---------------- global stock (individual deep analysis) ---------------- */
+  function setGStockStatus(html) { const el = document.getElementById('ashareStatus'); if (el) el.innerHTML = html; }
+  function srcLabel(s) { return s === 'eastmoney' ? '东方财富' : s === 'tencent' ? '腾讯行情' : s === 'sina' ? '新浪备用源' : (s || '—'); }
+
+  async function computeGlobalRs(rows, token, market) {
+    try {
+      const bench = await loadGlobalBench(market);
+      if (!state.ashare || (token && state.ashare.token !== token)) return;
+      const bIdx = new Map(bench.rows.map((r, i) => [r.date, i]));
+      const lastRow = rows[rows.length - 1];
+      const bLast = bench.rows[bench.rows.length - 1].close;
+      const findBack = (n) => {
+        for (let i = rows.length - 1; i >= n; i--) {
+          const bi = bIdx.get(rows[i].date);
+          if (bi == null) continue;
+          const di = bi - n;
+          if (di < 0) continue;
+          return { s: rows[i - n].close, b: bench.rows[di].close };
+        }
+        return null;
+      };
+      const r20 = findBack(20), r60 = findBack(60);
+      state.rs = {
+        rs20: r20 ? (lastRow.close / r20.s - 1) - (bLast / r20.b - 1) : null,
+        rs60: r60 ? (lastRow.close / r60.s - 1) - (bLast / r60.b - 1) : null,
+        name: market === 'hk' ? '恒生指数' : '标普500',
+      };
+      if (state.analysis) renderTrend(state.analysis);
+    } catch (e) { /* benchmark optional */ }
+  }
+
+  function globalEntryFor(market, code) {
+    const cache = G.universe[market];
+    if (cache && Array.isArray(cache.stocks)) {
+      const hit = cache.stocks.find((s) => s[1] === code);
+      if (hit) return { txSym: hit[0], code: hit[1], name: hit[2], emSecid: hit[3], klineSym: hit[4] };
+    }
+    return null;
+  }
+
+  async function SL_loadGlobalStock(market, code) {
+    let c = String(code || '').trim().toUpperCase();
+    if (market === 'hk') c = c.replace(/^HK[.:]?/, '').replace(/\.HK$/, '').padStart(5, '0');
+    const btn = document.getElementById('loadAshare');
+    if (btn) { btn.disabled = true; btn.textContent = '加载中…'; }
+    setGStockStatus(`正在获取 <b>${esc(c)}</b>（${MARKET_LABEL[market]}）的实时报价、分时与历史日线…`);
+    try {
+      try { await ensureUniverse(market); } catch (e) { /* universe optional for unknown tickers */ }
+      let entry = globalEntryFor(market, c);
+      let quote = await fetchGlobalQuote(market, c, entry);
+      if (!entry) {
+        // unknown but quoted symbol (e.g., newly listed US ticker not in universe file)
+        const txCode = quote.txCode || '';
+        const suffix = txCode.indexOf('.') >= 0 ? txCode.split('.')[1] : '';
+        const mktId = { OQ: '105', N: '106', AM: '107', A: '107', O: '105' }[suffix] || (market === 'hk' ? '116' : '');
+        const klineSym = market === 'hk' ? 'hk' + c : 'us' + (txCode || c);
+        entry = { txSym: market === 'hk' ? 'hk' + c : 'us' + c, code: c, name: quote.name || c, emSecid: market === 'hk' ? '116.' + c : (mktId ? mktId + '.' + c : ''), klineSym };
+      }
+      const [kres, trends0] = await Promise.all([
+        fetchGlobalKline(market, entry, c, quote.txCode),
+        fetchGlobalTrends(market, entry, c).catch(() => null),
+      ]);
+      const rows = kres.rows;
+      if (!rows || rows.length < 30) throw new Error('历史日线不足 30 行（新股或代码有误）');
+      if (!quote || quote.price == null) throw new Error('实时报价缺少有效价格');
+      const trends = trends0 && trends0.points && trends0.points.length ? trends0 : null;
+      if (trends && !trends.preClose) trends.preClose = quote.prevClose;
+      if (window.clearLive) window.clearLive(); // resets state.marketCode / live
+      const token = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+      state.source = 'ashare'; state.marketCode = market; state.code = c; state.ticker = `${quote.name || entry.name || c} ${c}`;
+      state.rows = rows.map((r) => ({ date: r.date, open: r.open, high: r.high, low: r.low, close: r.close, volume: r.volume }));
+      state.globalStock = { market, code: c, entry };
+      state.ashare = {
+        market, code: c, name: quote.name || entry.name || c, token, active: true,
+        quote, trends, nowcast: false, prevProb: null,
+        lastQuoteAt: Date.now(), lastTrendsAt: Date.now(), busyQuote: false, busyTrends: false,
+        hasTrends: !!trends, entry,
+      };
+      state.live = { quote, symbol: c, exchange: market === 'hk' ? 'HK' : 'US', provider: quote.source || 'tencent', loadedAt: Date.now() };
+      state.rs = null;
+      const ah = document.getElementById('ashareCode'); if (ah) ah.value = c;
+      const ti = document.getElementById('tickerInput'); if (ti) ti.value = state.ticker;
+      if (window.SL_activateSource) window.SL_activateSource('ashare');
+      const st = marketStatus(market);
+      window.SL_patchLiveRow(quote, trends, st.open, market);
+      const srcTxt = ` · 数据源：行情 ${srcLabel(quote.source)} / 日线 ${srcLabel(kres.source)}${trends ? '' : ' / 分时暂不可用'}`;
+      setGStockStatus(`已加载 <b>${esc(quote.name || c)} ${esc(c)}</b>（${MARKET_LABEL[market]}）· ${rows.length} 根日线（前复权）· 现价 ${fmtPrice(quote.price)}（${fmtSignedPct(quote.pct)}）${srcTxt}`);
+      const al = document.getElementById('globalAlert'); if (al) al.innerHTML = '';
+      // reset to overview tab
+      state.tab = 'overview';
+      document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('active', b.dataset.tab === 'overview'));
+      ['overview', 'intraday', 'events', 'model', 'backtest', 'data'].forEach((k) => { const el = document.getElementById('tab-' + k); if (el) el.classList.toggle('hidden', k !== 'overview'); });
+      runAnalysis();
+      computeGlobalRs(rows, token, market);
+    } catch (e) {
+      console.warn('Global stock load failed', e);
+      const msg = String(e && e.message || e);
+      setGStockStatus(`<span class="bad">加载失败：${esc(msg)}</span>`);
+      showAlert('bad', `${MARKET_LABEL[market]}加载失败：${msg}（免费公开接口可能限流，请稍后重试或换一个代码）`);
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = '加载实时行情 + 历史'; }
+    }
+  }
+
+  async function globalRefresh(type, silent) {
+    const a = state.ashare;
+    if (!a || !a.market || a.market === 'a') return;
+    const market = a.market, token = a.token;
+    if (type === 'quote') {
+      if (a.busyQuote) return;
+      a.busyQuote = true;
+      try {
+        const q = await fetchGlobalQuote(market, a.code, a.entry);
+        if (!state.ashare || state.ashare.token !== token) return;
+        const oldProb = state.analysis && state.analysis.modelReady ? state.analysis.prob : null;
+        a.quote = q; a.lastQuoteAt = Date.now();
+        if (state.live) { state.live.quote = q; state.live.provider = q.source || 'tencent'; }
+        const st = marketStatus(market);
+        window.SL_patchLiveRow(q, a.trends, st.open, market);
+        if (state.analysis && window.SL_liveRecalc) {
+          window.SL_liveRecalc();
+          if (state.analysis && state.analysis.modelReady && oldProb != null && state.analysis.prob !== oldProb) a.prevProb = oldProb;
+        }
+        if (!silent) setGStockStatus(`已刷新 <b>${esc(q.name || a.code)} ${esc(a.code)}</b> · ${fmtPrice(q.price)} (${fmtSignedPct(q.pct)}) · ${st.label} · ${new Date().toLocaleTimeString('zh-CN', { hour12: false })}`);
+      } catch (e) {
+        if (!silent) setGStockStatus(`<span class="bad">报价刷新失败：${esc(e.message || e)}</span>`);
+      } finally { a.busyQuote = false; }
+      return;
+    }
+    if (type === 'trends') {
+      if (a.busyTrends) return;
+      a.busyTrends = true;
+      try {
+        const tr = await fetchGlobalTrends(market, a.entry, a.code);
+        if (!state.ashare || state.ashare.token !== token) return;
+        if (tr && tr.points && tr.points.length > 1) {
+          if (!tr.preClose) tr.preClose = (a.quote && a.quote.prevClose) || null;
+          a.trends = tr; a.lastTrendsAt = Date.now(); a.hasTrends = true;
+          const st = marketStatus(market);
+          window.SL_patchLiveRow(a.quote, tr, st.open, market);
+          if (state.analysis && window.SL_liveRecalc) window.SL_liveRecalc();
+          if (state.tab === 'intraday' && window.SL_drawIntraday) window.SL_drawIntraday();
+        }
+      } catch (e) { if (!silent) setGStockStatus(`<span class="bad">分时刷新失败：${esc(e.message || e)}</span>`); }
+      finally { a.busyTrends = false; }
+      return;
+    }
+    if (type === 'full') {
+      try {
+        const [q, kres] = await Promise.all([fetchGlobalQuote(market, a.code, a.entry), fetchGlobalKline(market, a.entry, a.code, a.quote && a.quote.txCode)]);
+        if (!state.ashare || state.ashare.token !== token) return;
+        a.quote = q; a.lastQuoteAt = Date.now();
+        if (state.live) { state.live.quote = q; state.live.provider = q.source || 'tencent'; }
+        state.rows = kres.rows.map((r) => ({ date: r.date, open: r.open, high: r.high, low: r.low, close: r.close, volume: r.volume }));
+        const st = marketStatus(market);
+        window.SL_patchLiveRow(q, a.trends, st.open, market);
+        runAnalysis();
+        computeGlobalRs(state.rows, token, market);
+        if (!silent) setGStockStatus(`已刷新 <b>${esc(q.name || a.code)} ${esc(a.code)}</b> · ${state.rows.length} 根日线 · 现价 ${fmtPrice(q.price)} (${fmtSignedPct(q.pct)})`);
+      } catch (e) { if (!silent) setGStockStatus(`<span class="bad">刷新失败：${esc(e.message || e)}</span>`); }
+    }
+  }
+
+  /* ---------------- init & tick ---------------- */
+  function SL_globalTick() {
+    if (state.view !== 'market' || G.active === 'a') return;
+    renderGStatus();
+    const m = mk();
+    if (document.hidden || !G.auto) return;
+    if (!m.initialized && !m.loading && !m.stocks.length) {
+      m.loading = true;
+      ensureUniverse(G.active).then(() => loadMarket(G.active)).catch((e) => {
+        m.loading = false;
+        gAlert('bad', `${MARKET_LABEL[G.active]}数据加载失败：${esc(e.message || e)}`);
+      }).finally(() => { m.loading = false; });
+      return;
+    }
+    const st = marketStatus(G.active);
+    if (!st.open) return;
+    const now = Date.now();
+    if (now - m.lastFast >= 15000 && !m.busyFast) refreshGFast(true);
+    if (now - m.lastFull >= 60000 && !m.busyFull && m.stocks.length) refreshGFull(false).catch(() => {});
+    if (now - m.lastRegime >= 600000 && !m.busyRegime) refreshGRegime();
+  }
+
+  function SL_initGlobalMarket() {
+    bindGlobalUI();
+    // preload universes so switch buttons show counts (silent)
+    ensureUniverse('hk').catch(() => {});
+    ensureUniverse('us').catch(() => {});
+  }
+
+  window.SL_initGlobalMarket = SL_initGlobalMarket;
+  window.SL_globalTick = SL_globalTick;
+  window.SL_loadGlobalStock = SL_loadGlobalStock;
+  window.SL_globalRefresh = globalRefresh;
+  window.SL_globalName = function (code) {
+    const c = String(code || '').toUpperCase();
+    for (const mk2 of ['hk', 'us']) {
+      const cache = G.universe[mk2];
+      if (cache && Array.isArray(cache.stocks)) {
+        const hit = cache.stocks.find((s) => s[1] === c);
+        if (hit) return hit[2];
+      }
+    }
+    return '';
+  };
+  window.SL_globalState = G;
 })();
 </script>
 </body>

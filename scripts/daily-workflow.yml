@@ -16,7 +16,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,6 +35,9 @@ jobs:
       - name: Scan public announcements (event signals)
         run: python scripts/signals_scan.py --days 90 --rate 4 --workers 4 --out data/signals.json
 
+      - name: Scan HK / US universe & top-cap pool screener
+        run: python scripts/global_scan.py --hk-pool 120 --us-pool 600 --workers 6
+
       - name: Archive daily summary
         run: |
           mkdir -p data/history
@@ -52,7 +55,7 @@ jobs:
         run: |
           git config user.name "stocklens-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/universe.json data/screener.json data/signals.json data/history
+          git add data/universe.json data/screener.json data/signals.json data/universe_hk.json data/universe_us.json data/screener_hk.json data/screener_us.json data/history
           if git diff --cached --quiet; then
             echo "No data changes to commit."
           else
